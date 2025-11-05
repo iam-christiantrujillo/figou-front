@@ -1,0 +1,165 @@
+<style>
+#offerings{
+display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.plan {
+  background-color: #ffffff;
+  border-radius: 20px;
+  transition: background 0.3s, border 0.3s, border-radius 0.3s, box-shadow 0.3s;
+  box-shadow: 0px 0px 36px rgba(160, 160, 210, 0.5);
+  text-align: center;
+  color: #333740;
+}
+
+.plan.offeringTemplate {
+  margin: 0 20px 55px 20px;
+  min-height: 335px;
+  float: left;
+  padding: 25px 15px;
+  font-size: 14px;
+  position: relative;
+  width: 310px;
+}
+
+.plan.offeringTemplate.super-oferta {
+  box-shadow: 0px 0px 15px 5px rgba(179, 138, 255, 0.46);
+}
+
+.plan_title {
+    position: relative;
+    padding: 35px 10px;
+    margin: -25px -15px 0 -15px;
+    color: #ffffff;
+    background-image: linear-gradient(90deg, #3F00BA 0%, #3f00bac2 100%);
+    border-radius: 20px 20px 20px 20px;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+
+.offer-price {
+    color: #000;
+    margin: 35px auto 35px;
+    font-size: 40px;
+    font-weight: 700;
+}
+
+
+.offer-price {
+    line-height: 35px;
+}
+
+.letrasplan ul {
+    text-align: left;
+    min-height: 200px;
+    padding: 0 10px;
+}
+
+.buttonplan {
+    border: none;
+    font-size: 19px;
+    font-weight: 700;
+    padding: 10px 55px !important;
+    box-shadow: none;
+    background: #3f00ba;
+    border-radius: 10px;
+    color: #ffffff;
+    margin-bottom: 20px;
+    width: 100%;
+}
+</style>
+
+<section id="planes">
+  <div id="offerings"></div>
+  <div id="err" style="display:none;color:#b91c1c"></div>
+</section>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const container = document.querySelector("#offerings");
+  const loader = document.querySelector(".loader-wrapper");
+  if (!container || !loader) return;
+
+  // Mostrar loader
+  loader.style.display = "flex";
+  container.innerHTML = "";
+
+  try {
+    // Llama tu función de Netlify
+    const res = await fetch("https://figou.netlify.app/api/offerings?segment=figou");
+    if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+    const offers = await res.json();
+
+    // Ocultar loader al cargar
+    loader.style.display = "none";
+
+    if (!offers || !offers.length) {
+      container.innerHTML = "<p>No hay planes disponibles.</p>";
+      return;
+    }
+
+    // Limpia antes de insertar
+    container.innerHTML = "";
+
+    // Itera y construye cada plan
+    offers.forEach((offer) => {
+      const div = document.createElement("div");
+      div.className = "plan offeringTemplate";
+      div.innerHTML = `
+        <div class="offer-name plan_title">${offer.name}</div>
+        <div class="offer-price letrasplan"><small>$</small>${offer.specialPrice}</div>
+        <div class="offer-short" style="display:none;">:offershort</div>
+        <div class="offer-description letrasplan">
+          ${offer.description}
+        </div>
+        <button class="select_plan buttonplan next" data-id="${offer.productId}">Continuar</button>
+      `;
+      container.appendChild(div);
+    });
+
+  } catch (err) {
+    console.error("Error cargando ofertas:", err);
+    loader.style.display = "none"; // también ocultar loader si hay error
+    container.innerHTML = "<p>Error al cargar las ofertas. Intenta de nuevo más tarde.</p>";
+  }
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Delegación: escucha clicks dentro de #offerings
+  document.querySelector("#offerings")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".select_plan");
+    if (!btn) return; // si no fue un botón, no hace nada
+
+    const planCard = btn.closest(".plan");
+    const planData = {
+      product_id: btn.dataset.id,
+      title: planCard.querySelector(".offer-name")?.textContent.trim(),
+      description: planCard.querySelector(".offer-description")?.innerHTML.trim(),
+      price: planCard.querySelector(".offer-price")?.textContent.replace("MXN", "").replace("$", "").trim(),
+      total: planCard.querySelector(".offer-price")?.textContent.trim(),
+    };
+
+    console.log("Plan seleccionado:", planData);
+
+    // Guarda temporalmente en sessionStorage
+    sessionStorage.setItem("selectedPlan", JSON.stringify(planData));
+    
+    // Limpiar estado del intento anterior:
+      sessionStorage.removeItem('checkoutData');
+      sessionStorage.removeItem('order_id');
+      sessionStorage.removeItem('idem_key');
+      sessionStorage.removeItem('clip_req');
+
+    // Redirige al checkout (ajusta esta URL a la tuya)
+    window.location.href = "/checkout-offerings";
+  });
+});
+</script>

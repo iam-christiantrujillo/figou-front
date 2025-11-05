@@ -1,0 +1,945 @@
+<style>
+  :root{
+    --igou-bg:#f9fafb;
+    --igou-border:#e5e7eb;
+    --igou-text:#111827;
+    --igou-muted:#6b7280;
+    --igou-accent:#7c3aed;  /* morado */
+    --igou-success:#16a34a;
+    --igou-danger:#ef4444;
+  }
+
+h2.igou-center{margin-top: 0;
+    font-family: foco, sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 100%;
+    margin-bottom: 23px;}
+    
+h2.igou-center-heading{margin-top: 0;
+    font-family: foco, sans-serif;
+    font-weight: 900;
+    line-height: 100%;
+    margin-bottom: 23px;}
+    
+    
+    .logos-pay{
+    	width:100%;
+      object-fit:contain;
+    }
+    
+    .payment-selector[disabled],
+.payment-selector.is-disabled {
+  pointer-events: none;
+  cursor: not-allowed;
+}
+    
+  /* ====== layout ====== */
+  .igou-container{max-width:1400px;margin:0 auto;padding:0 80px;}
+  .igou-row{display:flex;flex-wrap:wrap;gap:24px}
+  .igou-col-66{flex:1 1 640px;min-width:320px}
+  .igou-col-33{flex:1 1 340px;min-width:280px}
+  .step{display:none}
+  .step.active{display:block}
+
+  /* ====== selector de método ====== */
+  .payment-selector{width:100%;padding:18px;border:1px solid var(--igou-border);border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:box-shadow .2s,transform .05s}
+  .payment-selector:hover{box-shadow:0 6px 16px rgba(17,24,39,.06)}
+  .payment-selector:active{transform:translateY(1px)}
+  .payment-selector:focus{outline:3px solid rgba(124,58,237,.25)}
+  .payment-selector.active{outline:3px solid var(--igou-accent)}
+  .payment-selector p{margin:0 0 8px;color:var(--igou-text);font-weight:600}
+  .payment-selector .light{display:block;margin-top:2px;color:var(--igou-muted);font-weight:400}
+  .payment-selector img{max-width:200px;display:block}
+
+  /* ====== resumen lateral ====== */
+  .summary{background:var(--igou-bg);border:1px solid var(--igou-border);border-radius:12px;padding:20px}
+  .summary h3{margin:0 0 12px;font-size:18px}
+  .summary .plan-name{font-weight:700;margin-bottom:6px}
+  .summary .incluye{font-size:14px;color:var(--igou-text)}
+  .totals table{width:100%;border-collapse:collapse;margin-top:8px}
+  .totals td{border-top:1px solid var(--igou-border);padding:8px 0;font-size:14px}
+  .totals td:last-child{text-align:right;font-weight:600}
+  .shipping-address h3{margin:10px 0 6px}
+  .shipping-address p{margin:0;color:var(--igou-muted);font-size:14px}
+
+  /* ====== botones & helpers ====== */
+  .button-underline{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  .button-underline button{padding:10px 16px;border-radius:10px;border:1px solid var(--igou-border);background:#fff;cursor:pointer}
+  .button-underline .prev{color:var(--igou-text)}
+  .button-underline .primary{background:var(--igou-accent);border-color:var(--igou-accent);color:#fff}
+  .error.help-block{display:block;margin-top:10px;color:var(--igou-danger);font-size:14px}
+
+  /* ====== vistas de pago ====== */
+  .clip-credit-card,.store-cash,.openpay-cash{display:none}
+  .store-imprime{border:1px dashed var(--igou-border);border-radius:12px;padding:16px;margin-top:12px;background:#fff}
+  .store-imprime .nombre-plan{font-weight:700;font-size:18px}
+  .store-imprime .monto{font-size:18px}
+  .store-imprime .barcode-img{display:block;max-width:280px;margin:12px auto}
+  .store-imprime .barcode-ref{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+  .store-pay{max-width:220px}
+
+  /* etiqueta pequeña */
+  .light{color:var(--igou-muted);font-size:13px}
+  .m0{margin:0}
+
+  /* ====== modal Clip (si decides mostrar iframe en modal) ====== */
+  .clip-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9999}
+  .clip-backdrop.show{display:flex}
+  .clip-modal{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:95vw;max-width:680px;height:85vh;max-height:820px;display:flex;flex-direction:column;overflow:hidden}
+  .clip-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee}
+  .clip-title{font-weight:600}
+  .clip-close{background:transparent;border:0;font-size:22px;line-height:1;cursor:pointer}
+  .clip-body{position:relative;flex:1}
+  .clip-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .clip-trigger{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--igou-border);border-radius:10px;background:#fff;cursor:pointer}
+  @media (max-width:480px){.clip-modal{width:100vw;height:100vh;border-radius:0}}
+
+  /* ====== overlay + spinner ====== */
+  #overlay{position:fixed;inset:0;background:rgba(255,255,255,.65);backdrop-filter:saturate(180%) blur(2px);display:none;align-items:center;justify-content:center;z-index:9998}
+  #overlay.show{display:flex}
+  .cv-spinner{display:flex;align-items:center;gap:12px}
+  .cv-spinner .spinner{width:28px;height:28px;border:3px solid var(--igou-border);border-top-color:var(--igou-accent);border-radius:50%;animation:igouSpin .8s linear infinite}
+  .cv-spinner .text{color:var(--igou-muted)}
+  @keyframes igouSpin{to{transform:rotate(360deg)}}
+
+  /* ====== impresión: deja solo la ficha ====== */
+  @media print{
+    .payment-selector-container,
+    .summary .incluye,
+    .summary .totals,
+    .summary .shipping-address,
+    .button-underline,
+    .back-to-methods{display:none !important}
+    .store-imprime{border:0}
+    .igou-container{padding:0}
+  }
+</style>
+
+<style>
+/* === Overlay general === */
+#clipCheckout {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: none; /* se muestra con JS */
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+#clipCheckout.show {
+  display: flex;
+  opacity: 1;
+}
+
+/* === Caja interna del modal === */
+#clipCheckoutIframe {
+  position: relative;
+  width: 95%;
+  max-width: 680px;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  animation: scaleIn 0.25s ease;
+}
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* === Botón de cierre === */
+#clipChecoutClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 26px;
+  line-height: 1;
+  color: #444;
+  cursor: pointer;
+  z-index: 20;
+  transition: color 0.2s ease;
+}
+#clipChecoutClose:hover { color: #000; }
+
+/* === Iframe de Clip === */
+#clipCheckoutIframe iframe {
+  width: 100%;
+  height: 80vh;
+  border: 0;
+  display: block;
+}
+
+/* === Responsive === */
+@media (max-width: 600px) {
+  #clipCheckoutIframe {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  #clipCheckoutIframe iframe {
+    height: 100vh;
+  }
+}
+</style>
+
+<section class="igou-section contrata">
+  <div class="igou-container">
+
+    <div class="steps-container">
+      <!-- ===== Selección de método de pago ===== -->
+      <div id="paymentMethods-step" class="step active">
+        <div class="igou-row">
+          <div class="igou-col-66">
+
+            <div class="igou-row payment-selector-container">
+              <input type="hidden" id="paymentMethod" value="">
+
+              <div class="igou-col-50">
+                <button type="button" class="payment-selector" data-method="clip-credit-card">
+                  <h2 class="igou-center" style="margin-bottom:0;">Pago con tarjeta de crédito o débito</h2>
+                  <p><span class="light">Fácil y seguro con la integración de pago Clip</span></p>
+                  <img style="max-width:90%" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/6909054383e1346f8e693b3d_CLIP.svg" alt="Paga con Clip">
+                </button>
+              </div>
+
+              <div class="igou-col-50">
+                <button type="button" class="payment-selector" data-method="store-cash">
+                <h2 class="igou-center" style="margin-bottom:0;">Pago en efectivo o tarjeta en OXXO</h2>
+                  <p><span class="light">Se aplica una pequeña comisión en tienda</span></p>
+                  <img src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543dfbc6fffbd9794dd_oxxo.svg" alt="OXXO Pay">
+                </button>
+              </div>
+
+              <div class="igou-col-50">
+                <button type="button" class="payment-selector" data-method="openpay-cash">
+                <h2 class="igou-center" style="margin-bottom:0;">Pago en otras tiendas</h2>
+                  <p><span class="light">Se aplica una pequeña comisión en tienda</span></p>
+                  <img style="max-width:95%" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543323a1c5481fa348c_tiendas.svg" alt="Openpay Stores">
+                </button>
+              </div>
+              
+              <div class="igou-col-50">
+  <button type="button" class="payment-selector" data-method="points">
+    <h2 class="igou-center" style="margin-bottom:0;">Pagar con tus puntos Figou</h2>
+    <p><span class="light">*Se descontarán los puntos de tu cuenta</span></p>
+
+    <!-- Estado de puntos (lo llenaremos por JS más adelante) -->
+    <p style="margin:8px 0 0;">
+      cuentas con <b><span class="points-balance">0</span></b> puntos
+    </p>
+    <p class="points-insufficient" style="display:none;color:#d00;margin-top:6px;">
+      *no cuentas con los puntos necesarios
+    </p>
+
+    <img style="max-width:130px;margin-top:20px;"
+         src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/690aa6a45643bde4b729e910_points-figou.svg"
+         alt="Puntos Figou">
+  </button>
+</div>
+            </div>
+
+            <em id="payment-error" class="error help-block" style="display:none">Selecciona un método de pago para continuar.</em>
+          </div>
+
+          <!-- Resumen lateral -->
+          <div class="igou-col-33">
+            <div class="summary register">
+              <h2 class="igou-center">¿Qué te llevas?</h2>
+              <div class="plan-name"></div>
+              <div class="incluye"></div>
+              <div class="totals">
+                <table>
+                  <tbody>
+                    <tr><td>Plan:</td><td class="total-plan"></td></tr>
+                    <!--<tr><td>Envío (<span class="method-shipping"></span>):</td><td class="total-shipping"></td></tr>-->
+                    <tr><td>Total:</td><td class="total-total"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <!--
+              <hr>
+              <div class="shipping-address">
+                <h2 class="igou-center">Dirección de envío:</h2>
+                <p class="shipping-information"></p>
+              </div>
+              -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Pantalla de pago ===== -->
+      <div id="payment-step" class="step">
+
+        <!-- Clip -->
+        <div class="clip-credit-card" style="display:none">
+          <h2 class="igou-center-heading">Paga con Clip</h2>
+          <p>Se abrirá el checkout seguro de Clip.</p>
+          <div id="clipScriptMount"></div>
+          <!--
+          <div class="button-underline">
+            <button type="button" class="prev back-to-methods">Regresar</button>
+          </div>
+           -->
+        </div>
+
+        <!-- Store Cash -->
+        <div class="store-cash" style="display:none">
+          <h2 class="igou-center-heading">Realiza tu pago en tienda (OXXO / FEMSA)</h2>
+          <div class="store-imprime">
+            <div class="igou-row">
+              <div class="igou-col-50">
+                <img class="logos-pay" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543dfbc6fffbd9794dd_oxxo.svg" alt="StoresPay">
+              </div>
+              <div class="igou-col-50">
+                <span class="nombre-plan"></span><br>
+                <span class="monto"></span><br>
+                <small>*La tienda podría cobrar comisión.</small>
+              </div>
+            </div>
+            <p>Referencia: <b class="barcode-ref"></b></p>
+            <img class="barcode-img" src="" alt="Código de barras">
+            <p>ID transacción: <span class="referencia-igou"></span></p>
+          </div>
+          <div class="button-underline">
+            <button id="store_print" type="button">Imprimir</button>
+          </div>
+        </div>
+
+        <!-- Openpay Cash -->
+        <div class="openpay-cash" style="display:none">
+          <h2 class="igou-center-heading">Realiza tu pago en tiendas afiliadas Openpay</h2>
+          <div class="store-imprime">
+            <div class="igou-row">
+              <div class="igou-col-50">
+                <img class="logos-pay" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543323a1c5481fa348c_tiendas.svg" alt="Openpay">
+              </div>
+              <div class="igou-col-50">
+                <span class="nombre-plan"></span><br>
+                <span class="monto"></span><br>
+                <small>*La tienda podría cobrar comisión.</small>
+              </div>
+            </div>
+            <p>Referencia: <b class="barcode-ref"></b></p>
+            <img class="barcode-img" src="" alt="Código de barras">
+            <p>ID transacción: <span class="referencia-igou"></span></p>
+          </div>
+          <div class="button-underline">
+            <button id="store_print_openpay" type="button">Imprimir</button>
+          </div>
+        </div>
+        
+        
+        <!-- Puntos Figou -->
+        <div class="points-pay" style="display:none">
+          <h2 class="igou-center-heading">Pago con Puntos Figou</h2>
+
+          <!-- Bloque “procesando” opcional (aprovecha tu loader global también) -->
+          <div class="points-processing" style="display:none;margin:8px 0;">
+            Procesando tu pago con puntos…
+          </div>
+
+          <!-- Mensaje de éxito -->
+          <div class="points-success" style="display:none;">
+            <p style="font-weight:600;">¡Listo! Tu recarga se aplicó correctamente.</p>
+            <p>
+              Folio: <b class="points-ref"></b><br>
+              Monto aplicado: <b class="points-amount"></b><br>
+              Saldo restante: <b class="points-remaining"></b>
+            </p>
+            
+          </div>
+
+          <!-- Mensaje de error -->
+          <div class="points-error" style="display:none;color:#d00;">
+            <p style="font-weight:600;">No se pudo completar el pago con puntos.</p>
+            <p class="points-error-text"></p>
+            <div class="button-underline">
+              <button type="button" class="prev back-to-methods">Regresar</button>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+  </div>
+
+  <input type="hidden" id="segment" value="figou">
+</section>
+
+
+<!-- Modal para Checkout de Clip -->
+<div id="clipCheckout" role="dialog" aria-labelledby="clipCheckoutTitle" aria-modal="true" tabindex="-1" style="display:none;">
+  <div id="clipCheckoutIframe" style="position:relative;width:100%;max-width:680px;margin:40px auto;background:#fff;border-radius:12px;overflow:hidden;">
+    <span id="clipChecoutClose" tabindex="0" aria-label="Cerrar"
+      style="position:absolute;top:8px;right:12px;font-size:20px;cursor:pointer;z-index:10;">×</span>
+    <iframe title="Clip Checkout" allow="payment" style="width:100%;height:80vh;border:0;"></iframe>
+  </div>
+</div>
+
+
+
+
+<script>
+(function(){
+  const API_BASE = 'https://figou.netlify.app';
+  const $  = (s,c=document)=>c.querySelector(s);
+  const $$ = (s,c=document)=>Array.from(c.querySelectorAll(s));
+  const money = n => `$${Number(n||0).toFixed(2)} MXN`;
+  const setText = (sel,t)=>{ const el=$(sel); if(el) el.textContent=t; };
+  const setHTML = (sel,h)=>{ const el=$(sel); if(el) el.innerHTML=h; };
+
+  // Loader
+  const $loader  = $('.loader-wrapper');
+  const $overlay = $('#overlay');
+  const showLoader = () => { if ($loader) $loader.style.display = 'flex'; else if ($overlay) $overlay.style.display = ''; document.body.setAttribute('aria-busy','true'); };
+  const hideLoader = () => { if ($loader) $loader.style.display = 'none'; else if ($overlay) $overlay.style.display = 'none'; document.body.removeAttribute('aria-busy'); };
+
+// Espera a que una imagen cargue (o resuelve aunque falle o se agote el tiempo)
+function waitImage(url, timeout = 8000){
+  return new Promise((resolve) => {
+    if (!url) return resolve(false);
+    const probe = new Image();
+    let done = false;
+    const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+    probe.onload  = () => finish(true);
+    probe.onerror = () => finish(false);
+    probe.src = url;
+    setTimeout(() => finish(false), timeout);
+  });
+}
+
+  // ---------- util modal Clip (ya lo tienes en tu HTML) ----------
+  function openClipModal(url) {
+    const modal = document.getElementById('clipCheckout');
+    const shell = document.getElementById('clipCheckoutIframe');
+    if (!modal || !shell) { console.error('clipCheckout/clipCheckoutIframe no existen'); return; }
+
+    let iframe = shell.querySelector('iframe');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.title = 'Clip Checkout';
+      shell.appendChild(iframe);
+    }
+    iframe.setAttribute('allow', 'payment');
+    iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+
+    showLoader();
+    iframe.onload = () => { hideLoader(); };
+
+    iframe.src = url;
+    modal.style.display = 'block';
+    modal.classList.add('show');
+    modal.focus();
+  }
+  
+   function closeClipModal() {
+            const modal = document.getElementById('clipCheckout');
+            const iframe = document.querySelector('#clipCheckoutIframe iframe');
+            if (iframe) iframe.src = 'about:blank';
+            if (modal) { modal.classList.remove('show'); modal.style.display = 'none'; }
+        }
+        document.getElementById('clipChecoutClose')?.addEventListener('click', closeClipModal);
+        document.getElementById('clipCheckout')?.addEventListener('click', (e) => { if (e.target?.id === 'clipCheckout') closeClipModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeClipModal(); });
+
+
+      // ——— helpers para la UI de puntos ———
+      function showPointsProcessing(flag=true){
+        const box = document.querySelector('.points-pay .points-processing');
+        if (box) box.style.display = flag ? 'block' : 'none';
+      }
+      function showPointsSuccess({ ref='', amount=0, remaining=null } = {}){
+        document.querySelector('.points-pay .points-error')?.setAttribute('style','display:none');
+        const ok = document.querySelector('.points-pay .points-success');
+        if (ok){
+          ok.style.display = 'block';
+          const money = n => `$${Number(n||0).toFixed(2)} MXN`;
+          if (document.querySelector('.points-ref'))       document.querySelector('.points-ref').textContent = ref || '';
+          if (document.querySelector('.points-amount'))    document.querySelector('.points-amount').textContent = money(amount);
+          if (document.querySelector('.points-remaining')) document.querySelector('.points-remaining').textContent = (remaining ?? '—');
+        }
+      }
+      function showPointsError(msg='Ocurrió un error, intenta de nuevo.'){
+        document.querySelector('.points-pay .points-success')?.setAttribute('style','display:none');
+        const err = document.querySelector('.points-pay .points-error');
+        if (err){
+          err.style.display = 'block';
+          const txt = err.querySelector('.points-error-text');
+          if (txt) txt.textContent = msg;
+        }
+      }
+
+  // ---------- cargar checkoutRecharge ----------
+  function loadRechargeCheckout(){
+    const raw = sessionStorage.getItem('checkoutRecharge') || '{}';
+    let data = {};
+    try { data = JSON.parse(raw); } catch(_) {}
+    if (!data?.product_id || !data?.msisdn) {
+      try { window.location.href = '/recargas'; } catch(_) {}
+      return {};
+    }
+    data.__price_num = Number(String(data.product_price || '').replace(/[^\d.]/g,'') || 0);
+    sessionStorage.setItem('checkoutRecharge', JSON.stringify(data));
+    return data;
+  }
+
+  // ---------- resumen lateral ----------
+  function fillSummary(rchg){
+    setText('.summary .plan-name', rchg.product_name || '');
+    setHTML('.summary .incluye',   rchg.product_desc || '');
+    setText('.summary .total-plan',  money(rchg.__price_num));
+    setText('.summary .total-total', money(rchg.__price_num));
+  }
+
+  // ---------- crear orden en backend ----------
+  
+  // Al cargar /payments-recharge, antes de llamar order-recharge-create:
+function getRechargeIdemKey(){
+  let k = sessionStorage.getItem('recharge_idem_key');
+  if (!k) {
+    k = (crypto && crypto.randomUUID) ? crypto.randomUUID() 
+                                      : String(Date.now()) + Math.random().toString(16).slice(2);
+    sessionStorage.setItem('recharge_idem_key', k);
+  }
+  return k;
+}
+
+  async function createRechargeOrder(rchg){
+   const idem = getRechargeIdemKey();
+   
+    const r = await fetch(`${API_BASE}/api/order-recharge-create`, {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify({
+      	idempotency_key: idem,
+        product_id:   rchg.product_id,
+        product_name: rchg.product_name,
+        product_desc: rchg.product_desc,
+        product_price: rchg.__price_num,
+        msisdn:       rchg.msisdn,
+        koonol_email: rchg.koonol_email,
+        segment:      rchg.segment || 'figou',
+        customer_name: rchg.customer_name,
+        email:         rchg.email || rchg.koonol_email,
+        phone:         rchg.msisdn
+      })
+    });
+    if(!r.ok){ throw new Error(`order-recharge-create HTTP ${r.status}`); }
+    const { order } = await r.json();
+    if (!order?.id) throw new Error('Respuesta sin order.id');
+
+    sessionStorage.setItem('recharge_order_id', order.id);
+    sessionStorage.setItem('recharge_app_order_id', order.app_order_id || '');
+
+    const merged = { ...rchg, order_id: order.id, app_order_id: order.app_order_id };
+    sessionStorage.setItem('checkoutRecharge', JSON.stringify(merged));
+    return order;
+  }
+
+  // ---------- payload para Clip (recargas) ----------
+  function buildRechargeClipPayload(rchg){
+    const order_id = sessionStorage.getItem('recharge_order_id') || rchg.order_id;
+    return {
+      order_id,
+      amount: String(rchg.__price_num),
+      product_name: rchg.product_name,
+      description_override: `Recarga ${rchg.product_name} a ${rchg.msisdn}`,
+      email: rchg.email || rchg.koonol_email,
+      contacto: rchg.msisdn,
+      nombre: rchg.customer_name || 'Cliente',
+      apellidos: '',
+      // el backend añadirá metadata.type='recharge', table, msisdn, etc.
+    };
+  }
+
+  // ---------- iniciar flujo Clip (recargas) ----------
+  async function startClipRecharge(rchg){
+    // UI: cambia a paso de pago y muestra contenedor Clip
+    $('#paymentMethods-step')?.classList.remove('active');
+    $('#payment-step')?.classList.add('active');
+    $('.clip-credit-card')?.setAttribute('style','display:block');
+    $('.store-cash')?.setAttribute('style','display:none');
+    $('.openpay-cash')?.setAttribute('style','display:none');
+
+    const payload = buildRechargeClipPayload(rchg);
+
+    // ⏳ Mostrar loader mientras se genera el checkout en backend
+    showLoader();
+    try {
+      const res = await fetch(`${API_BASE}/api/recharge-clip-create`, {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+
+      const j = await res.json().catch(()=> ({}));
+      if(!res.ok){
+        throw new Error(`recharge/clip-create HTTP ${res.status}: ${j?.error || ''}`);
+      }
+      if (!j?.payment_request_url) {
+        throw new Error('Falta payment_request_url en respuesta de Clip (recargas)');
+      }
+
+      // ✅ abrir modal (loader seguirá visible hasta que iframe cargue)
+      openClipModal(j.payment_request_url);
+
+      // 🧹 limpiar sesión (opcional)
+      sessionStorage.removeItem('checkoutRecharge');
+      sessionStorage.removeItem('recharge_order_id');
+      sessionStorage.removeItem('recharge_app_order_id');
+      sessionStorage.removeItem('recharge_idem_key');
+    } catch (err) {
+      console.error(err);
+      alert('No se pudo iniciar el pago con tarjeta. Intenta de nuevo.');
+      // puedes regresar al paso anterior si prefieres:
+      $('#paymentMethods-step')?.classList.add('active');
+      $('#payment-step')?.classList.remove('active');
+    } finally {
+      // 🟢 ocultamos loader si algo falla o tras abrir modal
+      hideLoader();
+    }
+  }
+  
+  // ---------- iniciar flujo FEMSA/OXXO (cash) ----------
+async function startFemsaRecharge(rchg){
+  // Paso de pago, pero ocultamos contenedores específicos
+  $('#paymentMethods-step')?.classList.remove('active');
+  $('#payment-step')?.classList.add('active');
+  $('.clip-credit-card')?.setAttribute('style','display:none');
+  $('.openpay-cash')?.setAttribute('style','display:none');
+  $('.store-cash')?.setAttribute('style','display:none'); // <- importante
+
+  const payload = {
+    order_id: sessionStorage.getItem('recharge_order_id') || rchg.order_id,
+    paymentMethod: 'store-cash',
+    product_name: rchg.product_name,
+    product_price: rchg.__price_num,
+    nombre: rchg.customer_name || 'Cliente',
+    apellidos: '',
+    email: rchg.email || rchg.koonol_email || 'cliente@figou.com',
+    contacto: rchg.msisdn
+  };
+
+  showLoader();
+  try{
+    const res = await fetch(`${API_BASE}/api/recharge-payment`, {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const j = await res.json().catch(()=> ({}));
+    if(!res.ok) throw new Error(`recharge-payment(FEMSA) HTTP ${res.status}: ${j?.error || ''}`);
+
+    // Rellena y REVELA la sección (se muestra hasta tener data/imagen lista)
+    await fillStore(j);
+
+    // (opcional) limpiar sesión
+    sessionStorage.removeItem('checkoutRecharge');
+    sessionStorage.removeItem('recharge_order_id');
+    sessionStorage.removeItem('recharge_app_order_id');
+    sessionStorage.removeItem('recharge_idem_key');
+  }catch(err){
+    console.error(err);
+    alert('No se pudo generar el pago en tienda (OXXO). Intenta de nuevo.');
+    // volver a selección
+    $('#paymentMethods-step')?.classList.add('active');
+    $('#payment-step')?.classList.remove('active');
+    $('.store-cash')?.setAttribute('style','display:none');
+  }finally{
+    hideLoader();
+  }
+}
+
+// ---------- iniciar flujo Openpay (tiendas) ----------
+async function startOpenpayRecharge(rchg){
+  $('#paymentMethods-step')?.classList.remove('active');
+  $('#payment-step')?.classList.add('active');
+  $('.clip-credit-card')?.setAttribute('style','display:none');
+  $('.store-cash')?.setAttribute('style','display:none');
+  $('.openpay-cash')?.setAttribute('style','display:none'); // <- importante
+
+  const payload = {
+    order_id: sessionStorage.getItem('recharge_order_id') || rchg.order_id,
+    paymentMethod: 'openpay-cash',
+    product_name: rchg.product_name,
+    product_price: rchg.__price_num,
+    nombre: rchg.customer_name || 'Cliente',
+    apellidos: '',
+    email: rchg.email || rchg.koonol_email || 'cliente@figou.com',
+    contacto: rchg.msisdn
+  };
+
+  showLoader();
+  try{
+    const res = await fetch(`${API_BASE}/api/recharge-payment`, {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const j = await res.json().catch(()=> ({}));
+    if(!res.ok) throw new Error(`recharge-payment(Openpay) HTTP ${res.status}: ${j?.error || ''}`);
+
+    await fillOpenpay(j);
+
+    sessionStorage.removeItem('checkoutRecharge');
+    sessionStorage.removeItem('recharge_order_id');
+    sessionStorage.removeItem('recharge_app_order_id');
+    sessionStorage.removeItem('recharge_idem_key');
+  }catch(err){
+    console.error(err);
+    alert('No se pudo generar el pago en tiendas Openpay. Intenta de nuevo.');
+    $('#paymentMethods-step')?.classList.add('active');
+    $('#payment-step')?.classList.remove('active');
+    $('.openpay-cash')?.setAttribute('style','display:none');
+  }finally{
+    hideLoader();
+  }
+}
+
+// ——— stub: iniciar pago con puntos (luego lo conectamos a tus funciones reales) ———
+async function startPointsRecharge(rchg){
+  // UI → solo sección de puntos
+  document.getElementById('paymentMethods-step')?.classList.remove('active');
+  document.getElementById('payment-step')?.classList.add('active');
+  document.querySelector('.clip-credit-card')?.setAttribute('style','display:none');
+  document.querySelector('.store-cash')?.setAttribute('style','display:none');
+  document.querySelector('.openpay-cash')?.setAttribute('style','display:none');
+  document.querySelector('.points-pay')?.setAttribute('style','display:block');
+
+  showPointsProcessing(true);
+  try{
+    // Seguridad: revalida que el botón estuviera habilitado (por si cambia el precio)
+    const price = Number(rchg.__price_num || 0);
+    const balEl = document.querySelector('.points-balance');
+    const points = Number((balEl && balEl.textContent) ? balEl.textContent : 0);
+    if (!(points >= price)) {
+      throw new Error('No cuentas con los puntos necesarios.');
+    }
+
+    const payload = {
+      order_id: sessionStorage.getItem('recharge_order_id') || rchg.order_id,
+      product_id: rchg.product_id,
+      product_name: rchg.product_name,
+      product_price: rchg.__price_num,
+      msisdn: rchg.msisdn,
+      email: rchg.email || rchg.koonol_email || '',
+      customer_name: rchg.customer_name || 'Cliente',
+      idempotency_key: sessionStorage.getItem('recharge_idem_key') || null
+    };
+
+    const res = await fetch(`${API_BASE}/api/recharge-points-pay`, {
+      method:'POST',
+      headers:{ 'content-type':'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const j = await res.json().catch(()=> ({}));
+    if (!res.ok || !j?.ok) {
+      const msg = j?.error || 'No fue posible usar tus puntos.';
+      throw new Error(msg);
+    }
+
+    // ÉXITO → muestra folio/monto y saldo restante si viene
+    const ref = j?.app_order_id || j?.order_id || '';
+    const remaining = j?.points_result?.data?.remaining_points ?? j?.points_result?.data?.points ?? null;
+    showPointsSuccess({ ref, amount: price, remaining });
+
+    // Limpia sesión (como en otros métodos)
+    sessionStorage.removeItem('checkoutRecharge');
+    sessionStorage.removeItem('recharge_order_id');
+    sessionStorage.removeItem('recharge_app_order_id');
+    sessionStorage.removeItem('recharge_idem_key');
+
+  } catch (e){
+    showPointsError(e?.message || 'No fue posible usar tus puntos.');
+  } finally {
+    showPointsProcessing(false);
+  }
+}
+
+
+  // ---------- navegación de pasos ----------
+  const goPaymentStep = () => {
+    $('#paymentMethods-step')?.classList.remove('active');
+    $('#payment-step')?.classList.add('active');
+  };
+
+  // ---------- listeners de selección ----------
+  function setupPaymentSelection(rchg){
+  $$('.payment-selector').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const method = btn.dataset.method;
+      $('#paymentMethod').value = method;
+
+      btn.disabled = true;
+      const prev = btn.textContent;
+      btn.textContent = 'Preparando...';
+
+      try {
+        const order_id = sessionStorage.getItem('recharge_order_id');
+        if (!order_id) throw new Error('Falta order_id. Refresca la página.');
+
+        if (method === 'clip-credit-card') {
+          await startClipRecharge(rchg);
+        } else if (method === 'store-cash') {
+          await startFemsaRecharge(rchg);
+        } else if (method === 'openpay-cash') {
+          await startOpenpayRecharge(rchg);
+        } else if (method === 'points') {
+          await startPointsRecharge(rchg);
+        }
+      } catch (e) {
+        console.error(e);
+        alert('No se pudo iniciar el pago. Intenta de nuevo.');
+        $('#paymentMethods-step')?.classList.add('active');
+        $('#payment-step')?.classList.remove('active');
+        $$('.clip-credit-card,.store-cash,.openpay-cash').forEach(e=>e.style.display='none');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    });
+  });
+}
+
+
+async function fetchPointsAndToggle(rchg){
+  try {
+    const r = await fetch(`${API_BASE}/api/recharge-points-balance`, {
+      method:'POST',
+      headers:{ 'content-type':'application/json' },
+      body: JSON.stringify({ msisdn: rchg.msisdn })
+    });
+    const j = await r.json();
+    const points = Number(j?.data?.points || 0);
+
+    // UI
+    const balEl = document.querySelector('.points-balance');
+    if (balEl) balEl.textContent = points;
+
+    const btn = document.querySelector('.payment-selector[data-method="points"]');
+    const insufficient = document.querySelector('.points-insufficient');
+
+    const price = Number(rchg.__price_num || 0);
+    const canPay = points >= price;
+
+    if (btn) btn.disabled = !canPay;
+    if (insufficient) insufficient.style.display = canPay ? 'none' : 'block';
+
+    return canPay; // 👈 IMPORTANTE
+  } catch (err) {
+    console.error('points fetch error:', err);
+    // fallback
+    const btn = document.querySelector('.payment-selector[data-method="points"]');
+    if (btn) btn.disabled = true;
+    const insufficient = document.querySelector('.points-insufficient');
+    if (insufficient) insufficient.style.display = 'block';
+    return false; // 👈 IMPORTANTE
+  }
+}
+
+
+  // ---------- helpers cash (cuando integres tus endpoints) ----------
+ async function fillStore(res){
+  const cont = $('.store-cash');
+  if (!cont) return;
+
+  // Rellenar textos primero (sin mostrar ni asignar imagen aún)
+  setText('.store-cash .nombre-plan', res?.name || '');
+  setText('.store-cash .monto', money(res?.total || 0));
+  setText('.store-cash .barcode-ref', res?.refcode || '');
+  setText('.store-cash .referencia-igou', res?.referenceNumber || '');
+
+  // Pre-carga del código de barras (si existe)
+  const url = res?.barcode || '';
+  const ok  = await waitImage(url);
+  const img = $('.store-cash .barcode-img');
+  if (img && url && ok) img.src = url;
+
+  // Mostrar la sección ya con datos (y quizá con imagen)
+  cont.style.display = 'block';
+}
+
+async function fillOpenpay(res){
+  const cont = $('.openpay-cash');
+  if (!cont) return;
+
+  setText('.openpay-cash .nombre-plan', res?.name || '');
+  setText('.openpay-cash .monto', money(res?.amount || 0));
+  setText('.openpay-cash .barcode-ref', res?.payment_method?.reference || '');
+  setText('.openpay-cash .referencia-igou', res?.id || '');
+
+  const url = res?.payment_method?.barcode_url || '';
+  const ok  = await waitImage(url);
+  const img = $('.openpay-cash .barcode-img');
+  if (img && url && ok) img.src = url;
+
+  cont.style.display = 'block';
+}
+
+// Devuelve el foco al primer botón de método al volver
+function backToMethods(){
+  $('#paymentMethods-step')?.classList.add('active');
+  $('#payment-step')?.classList.remove('active');
+  $$('.clip-credit-card,.store-cash,.openpay-cash,.points-pay')
+    .forEach(el => { if (el) el.style.display = 'none'; });
+  try { closeClipModal(); } catch(_) {}
+
+  const firstMethod = $('.payment-selector:not([disabled])');
+  if (firstMethod) firstMethod.focus();
+}
+
+// Enlaza todos los botones "Regresar"
+$$( '.back-to-methods' ).forEach(btn => {
+  btn.addEventListener('click', backToMethods);
+});
+
+  // ---------- init ----------
+   document.addEventListener('DOMContentLoaded', async ()=>{
+    const rchg = loadRechargeCheckout();
+    if (!rchg?.product_id) return;
+    fillSummary(rchg);
+
+    const methodButtons = $$('.payment-selector');
+
+    // 1) Bloquea interacción desde el inicio
+    methodButtons.forEach(b => b.disabled = true);
+
+    showLoader();
+    try {
+      // 2) Primero: consultar puntos (con loader visible)
+      const canPayWithPoints = await fetchPointsAndToggle(rchg);
+
+      // 3) Luego: crear la orden (loader sigue visible)
+      await createRechargeOrder(rchg);
+
+      // 4) Rehabilitar según corresponda
+      methodButtons.forEach(b => {
+        const isPoints = b.dataset.method === 'points';
+        b.disabled = isPoints ? !canPayWithPoints : false;
+        b.toggleAttribute('aria-disabled', b.disabled);
+        b.classList.toggle('is-disabled', b.disabled);
+      });
+
+      setupPaymentSelection(rchg);
+    } catch (e) {
+      console.error(e);
+      alert('No se pudo iniciar el checkout. Intenta de nuevo.');
+      try { window.location.href = '/recargas'; } catch(_) {}
+    } finally {
+      hideLoader();
+    }
+  });
+
+  // imprimir cash
+  $('#store_print')?.addEventListener('click',()=>window.print());
+  $('#store_print_openpay')?.addEventListener('click',()=>window.print());
+})();
+</script>

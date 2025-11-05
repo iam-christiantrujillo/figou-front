@@ -1,0 +1,677 @@
+<section class="igou-section contrata">
+  <div class="igou-container">
+
+    <!-- ===== INDICADOR DE PASOS ===== -->
+    <div class="step-indicator" style="display:none">
+      <div class="step-number" data-step="offerings-step">1 de 3</div>
+      <div class="step-number active" data-step="register-step">2 de 3</div>
+      <div class="step-number" data-step="shipping-step">3 de 3</div>
+    </div>
+
+    <div class="steps-container">
+      <!-- ========= FORMULARIO DE REGISTRO ========= -->
+      <div id="register-step" class="step active">
+        <form id="register_form">
+          <div class="igou-row">
+            <div class="igou-col-66">
+              <h2 class="igou-center">Agrega tu información personal</h2>
+
+              <!-- Información personal -->
+              <fieldset class="personal-information">
+                <div class="igou-row">
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="nombre" class="required">Nombre(s)</label>
+                      <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                  </div>
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="apellidos" class="required">Apellido(s)</label>
+                      <input type="text" id="apellidos" name="apellidos" required>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="igou-row">
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="email" class="required">Correo electrónico</label>
+                      <input type="email" id="email" name="email" required>
+                    </div>
+                  </div>
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="contacto" class="required">Teléfono</label>
+                      <input type="tel" id="contacto" name="contacto" maxlength="10" required>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="igou-row">
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="nacimiento">Fecha de nacimiento</label>
+                      <input type="date" id="nacimiento" name="nacimiento">
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <hr class="igou-divider">
+
+              <!-- Referido -->
+              <div class="igou-row">
+                <div class="igou-col-50">
+                  <div class="field">
+                    <label for="referido">Número de referido</label>
+                    <input type="number" id="referido" name="referido" maxlength="10">
+                  </div>
+                </div>
+                <span class="note">¿Alguien te recomendó Figou? Ingresa su número.</span>
+              </div>
+
+              <hr class="igou-divider">
+
+              <!-- Dirección -->
+              <h2 class="igou-center">Dirección</h2>
+              <fieldset class="shipping-address">
+                <div class="igou-row">
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="direccion" class="required">Calle</label>
+                      <input type="text" id="direccion" name="direccion" required>
+                    </div>
+                  </div>
+                  <div class="igou-col-25">
+                    <div class="field">
+                      <label for="exterior" class="required">Número</label>
+                      <input type="text" id="exterior" name="exterior" required>
+                    </div>
+                  </div>
+                  <div class="igou-col-25">
+                    <div class="field">
+                      <label for="interior">Interior</label>
+                      <input type="text" id="interior" name="interior">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="igou-row">
+                  <div class="igou-col-100">
+                    <div class="field">
+                      <label for="referencias">Referencia entre calles</label>
+                      <input type="text" id="referencias" name="referencias">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="igou-row">
+                  <div class="igou-col-33">
+                    <div class="field">
+                      <label for="postcode" class="required">Código Postal</label>
+                      <input type="tel" id="postcode" name="postcode" maxlength="5" required>
+                    </div>
+                  </div>
+                  <div class="igou-col-33">
+                    <div class="field">
+                      <label for="colonia" class="required">Colonia</label>
+                      <select id="colonia">
+                        <option value="">Seleccione una colonia</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="igou-col-33">
+                    <div class="field">
+                      <label for="municipio" class="required">Municipio</label>
+                      <input type="text" id="municipio" readonly required>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="igou-row">
+                  <div class="igou-col-50">
+                    <div class="field">
+                      <label for="estado" class="required">Estado</label>
+                      <input type="text" id="estado" readonly required>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="igou-row igou-legals">
+                  <div class="igou-col-100">
+                    <div class="field checkbox">
+                      <label>
+                        <input type="checkbox" id="privacidad" required>
+                        <a href="https://figou.mx/aviso-de-privacidad/" target="_blank">
+                          Aviso de Privacidad
+                        </a>
+                      </label>
+                    </div>
+                    <div class="field checkbox">
+                      <label>
+                        <input type="checkbox" id="condiciones" required>
+                        <a href="https://figou.mx/terminos-y-condiciones/" target="_blank">
+                          Términos y Condiciones
+                        </a>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="button-underline">
+                <button type="button" id="payment_intent">REALIZAR PAGO</button>
+              </div>
+            </div>
+
+            <!-- ====== RESUMEN ====== -->
+            <div class="igou-col-33">
+              <div class="summary register">
+                <h2 class="igou-center">¿Qué te llevas?</h2>
+                <div class="plan-name"></div>
+                <div class="incluye"></div>
+                <div class="totals">
+                  <table>
+                    <tbody>
+                      <tr><td class="label-plan">Plan:</td><td class="total-plan"></td></tr>
+                      <tr style="display:none"><td>SIM:</td><td class="total-sim"></td></tr>
+                      <tr><td>Total:</td><td class="total-total"></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- ========= SHIPPING ========= -->
+      <div id="shipping-step" class="step">
+        <form id="shipping_form">
+          <div class="igou-row">
+            <div class="igou-col-66">
+              <h3>Selecciona método de envío</h3>
+              <div class="igou-row shipping-selector-container">
+                <input type="hidden" id="shippingMethod" value="Estandar">
+
+                <div class="igou-col-50">
+                  <button type="button" class="shipping-selector active" data-method="Estandar">
+                    <p><strong>Envío estándar</strong><br>
+                    <span class="light">5 a 10 días hábiles - $0.00 MXN</span></p>
+                    <img src="https://figou.mx/wp-content/plugins/igou-integrations/public/img/igou/shipping-free.png">
+                  </button>
+                </div>
+
+                <div class="igou-col-50">
+                  <button type="button" class="shipping-selector" data-method="Express">
+                    <p><strong>Envío express</strong><br>
+                    <span class="light">4 a 5 días hábiles - $199.00 MXN</span></p>
+                    <img src="https://figou.mx/wp-content/plugins/igou-integrations/public/img/igou/shipping-express.png">
+                  </button>
+                </div>
+              </div>
+
+              <div class="button-underline">
+                 <!-- <button type="button" class="prev">Regresar</button> -->
+                <button type="button" id="payment_intent">Enviar</button>
+              </div>
+            </div>
+
+            <div class="igou-col-33">
+              <div class="summary register">
+                <h2 class="igou-center">¿Qué te llevas?</h2>
+                <div class="plan-name"></div>
+                <div class="incluye"></div>
+                <div class="totals">
+                  <table>
+                    <tbody>
+                      <tr><td>Plan:</td><td class="total-plan"></td></tr>
+                      <tr><td>Envío: <span class="method-shipping">Estandar</span></td><td class="total-shipping"></td></tr>
+                      <tr><td>Total:</td><td class="total-total"></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden fields (rellenados desde offerings) -->
+  <input type="hidden" id="product_id">
+  <input type="hidden" id="product_name">
+  <input type="hidden" id="product_desc">
+  <input type="hidden" id="product_price">
+  <input type="hidden" id="product_total">
+  <input type="hidden" id="segment" value="figou">
+</section>
+
+
+<style>
+/* ====== Base / Reset suave ====== */
+:root{
+  --igou-purple:#6d28d9;           /* morado brand */
+  --igou-purple-600:#7c3aed;
+  --igou-purple-700:#5b21b6;
+  --igou-gray-50:#f9fafb;
+  --igou-gray-100:#f3f4f6;
+  --igou-gray-200:#e5e7eb;
+  --igou-gray-300:#d1d5db;
+  --igou-gray-500:#6b7280;
+  --igou-gray-700:#374151;
+  --igou-black:#111827;
+  --igou-danger:#ef4444;
+  --radius:12px;
+}
+.igou-section{padding:24px 0}
+.igou-container{max-width:1400px;margin:0 auto;padding:0 80px}
+*{box-sizing:border-box}
+
+/* ====== Grid ====== */
+.igou-row{display:flex;flex-wrap:wrap;gap:24px}
+.igou-col-100{flex:1 1 100%}
+.igou-col-66{flex:1 1 680px;min-width:320px}
+.igou-col-50{flex:1 1 calc(50% - 12px);min-width:240px}
+.igou-col-33{flex:1 1 340px;min-width:280px}
+.igou-col-25{flex:1 1 160px;min-width:140px}
+@media (max-width:900px){
+  .igou-col-66,.igou-col-33{flex:1 1 100%}
+  .igou-container{padding:0}
+}
+
+/* ====== Tipografía & helpers ====== */
+h2.igou-center{margin-top: 0;
+    font-family: foco, sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 100%;
+    margin-bottom: 23px;}
+.subtitle{margin:8px 0 6px;color:var(--igou-gray-700);font-weight:600;text-align:center}
+.note{color:#0a7a2a;font-size:13px;font-style:italic;margin-top:-6px}
+.light{color:var(--igou-gray-500);font-size:14px}
+.igou-divider{border:none;border-top:1px solid var(--igou-gray-200);margin:22px 0}
+
+/* ====== Campos ====== */
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;color:var(--igou-gray-700)}
+.field label.required::after{content:" *";color:var(--igou-danger);font-weight:700}
+.field input,.field select{
+  width:100%;
+  height:42px;
+  padding:8px 12px;
+  border:1px solid var(--igou-gray-300);
+  border-radius:10px;
+  background:#fff;
+  font-size:15px;
+  color:var(--igou-black);
+  outline:none;
+  transition:border-color .18s, box-shadow .18s;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--igou-purple-600);
+  box-shadow:0 0 0 3px rgba(124,58,237,.12);
+}
+.field input[readonly]{background:var(--igou-gray-50)}
+
+/* Estados de validación (el JS añade estas clases) */
+.form-group.has-error input,
+input.error, select.error{
+  border-color:var(--igou-danger);
+  box-shadow:0 0 0 3px rgba(239,68,68,.12);
+}
+.help-block, em.error{
+  color:var(--igou-danger);
+  font-size:12px;
+  margin-top:-2px;
+}
+
+/* ====== Resumen (tarjeta lateral) ====== */
+.summary{
+  background:var(--igou-gray-50);
+  border:1px solid var(--igou-gray-200);
+  border-radius:var(--radius);
+  padding:18px;
+}
+.summary h3{margin:0 0 10px}
+.summary .plan-name{color:var(--igou-purple-700);font-weight:700;margin-bottom:6px}
+.summary .incluye ul{margin:8px 0 12px 18px}
+.summary table{width:100%;border-collapse:collapse}
+.summary td{border-top:1px solid var(--igou-gray-200);padding:8px 0;font-size:14px}
+.summary .total-total{font-weight:700}
+
+/* ====== Selectores Shipping ====== */
+.shipping-selector{
+  width:100%;
+  padding:16px;
+  text-align:left;
+  background:#fff;
+  border:1px solid var(--igou-gray-200);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:box-shadow .18s, border-color .18s, transform .05s;
+}
+.shipping-selector p{margin:0 0 6px}
+.shipping-selector img{max-width:160px}
+.shipping-selector:hover{box-shadow:0 6px 14px rgba(17,24,39,.06)}
+.shipping-selector.active{
+  border-color:var(--igou-purple-600);
+  box-shadow:0 0 0 3px rgba(124,58,237,.12)
+}
+
+.igou-legals{
+margin: 20px 0;
+}
+
+/* ====== Botones ====== */
+.button-underline{display:flex;gap:12px;margin-top:10px}
+.button-underline button{
+  appearance:none;border:1px solid var(--igou-gray-300);
+  background:#fff;color:var(--igou-black);
+  padding:10px 16px;border-radius:10px;cursor:pointer;
+  transition:transform .05s, box-shadow .18s, background .18s, color .18s;
+}
+.button-underline .prev{
+  background:#f3f4f6;border-color:#e5e7eb;color:#374151
+}
+.button-underline #shipping_intent,
+.button-underline #payment_intent{
+  background:var(--igou-purple-600);
+  border-color:var(--igou-purple-600);
+  color:#fff
+}
+.button-underline button:active{transform:translateY(1px)}
+.button-underline button:hover{box-shadow:0 6px 14px rgba(17,24,39,.06)}
+
+/* ====== Paso / navegación ====== */
+.step{display:none}
+.step.active{display:block}
+.step-number{display:inline-flex;align-items:center;justify-content:center;
+  width:76px;height:32px;border-radius:24px;border:1px solid var(--igou-gray-200);
+  font-size:13px;color:var(--igou-gray-700);background:#fff;margin-right:6px}
+.step-number.active{border-color:var(--igou-purple-600);color:var(--igou-purple-700)}
+.step-number.visited{opacity:.6}
+
+/* ====== Checkbox fila ====== */
+.field.checkbox label{display:flex;gap:8px;align-items:flex-start}
+.field.checkbox input{width:16px;height:16px;margin-top:3px}
+
+/* ====== Pequeño ajuste para selects en Webflow ====== */
+select#colonia{background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='%236b7280'><path d='M5.5 7l4.5 4.5L14.5 7'/></svg>") no-repeat right 10px center; padding-right:34px;}
+</style>
+
+
+<script>
+(function () {
+  // === CONFIG ===
+  const API_BASE = 'https://figou.netlify.app'; // <-- cambia si usas dominio propio
+
+  // === Helpers ===
+  const $  = (s, c=document) => c.querySelector(s);
+  const $$ = (s, c=document) => Array.from(c.querySelectorAll(s));
+  const money = n => `\$${Number(n || 0).toFixed(2)} MXN`;
+  const setText  = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+  const setHTML  = (sel, html) => { const el = $(sel); if (el) el.innerHTML  = html; };
+  const setValue = (sel, val)  => { const el = $(sel); if (el) el.value      = val;  };
+
+  // === Loader global (usa .loader-wrapper) ===
+  const loader = $('.loader-wrapper');
+  const showLoader = () => { if (loader) loader.style.display = 'flex'; };
+  const hideLoader = () => { if (loader) loader.style.display = 'none'; };
+
+  // === 1) Cargar plan desde sessionStorage ===
+  function loadSelectedPlan() {
+    const plan = JSON.parse(sessionStorage.getItem('selectedPlan') || '{}');
+    if (!plan || !plan.product_id) { try { window.location.href = '/planes'; } catch(_){}; return; }
+
+    const basePriceNum = Number((plan.price || '0').toString().replace(/[^\d.]/g, ''));
+
+    setValue('#product_id',    plan.product_id);
+    setValue('#product_name',  plan.title || '');
+    setValue('#product_desc',  plan.description || '');
+    setValue('#product_price', basePriceNum);
+    setValue('#product_total', plan.total || money(basePriceNum));
+
+    setText('.summary.register .plan-name', plan.title || '');
+    setHTML('.summary .incluye',            plan.description || '');
+    setText('.summary .total-plan',         money(basePriceNum));
+    setText('.summary .total-total',        plan.total || money(basePriceNum));
+  }
+
+  // === 2) Envío & totales ===
+  function setShippingTotals(method) {
+    const base = Number(($('#product_price')?.value || '0').toString());
+    const envio = method === 'Express' ? 199 : 0;
+    setText('.total-shipping', money(envio));
+    setText('.total-total',    money(base + envio));
+    setValue('#product_total', money(base + envio));
+  }
+
+  function setupShipping() {
+    const selectors = $$('.shipping-selector');
+    const active = selectors.find(b => b.classList.contains('active')) || selectors[0];
+    const method = active ? active.dataset.method : 'Estandar';
+
+    setValue('#shippingMethod', method);
+    setText('.method-shipping', method);
+    setShippingTotals(method);
+
+    selectors.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectors.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const m = btn.dataset.method || 'Estandar';
+        setValue('#shippingMethod', m);
+        setText('.method-shipping', m);
+        setShippingTotals(m);
+      });
+    });
+  }
+
+  // === 3) CP -> Netlify (/api/postcode) ===
+  async function fetchPostalCode(cp, segment) {
+    const url = `${API_BASE}/api/postcode?postcode=${encodeURIComponent(cp)}&segment=${encodeURIComponent(segment)}`;
+    const r = await fetch(url, { method: 'GET' });
+    if (!r.ok) throw new Error('Postal code HTTP ' + r.status);
+    return r.json(); // { error, colonia:[], municipio, estado }
+  }
+
+  function setupPostalCode() {
+    const cpInput = $('#postcode');
+    if (!cpInput) return;
+    const segment = $('#segment')?.value || 'figou';
+    const $colonia = $('#colonia'), $mun = $('#municipio'), $edo = $('#estado');
+
+    const clear = () => {
+      if ($colonia) $colonia.innerHTML = '<option value="">Seleccione una colonia</option>';
+      if ($mun) $mun.value = '';
+      if ($edo) $edo.value = '';
+    };
+
+    const setDisabled = (disabled) => {
+      [cpInput, $colonia, $mun, $edo].forEach(el => { if (el) el.disabled = !!disabled; });
+    };
+
+    cpInput.addEventListener('blur', async () => {
+      const cp = (cpInput.value || '').trim();
+      if (!/^\d{5}$/.test(cp)) { clear(); return; }
+
+      // ——— Mostrar loader mientras consultamos SEPOMEX via Netlify
+      showLoader();
+      setDisabled(true);
+
+      try {
+        const data = await fetchPostalCode(cp, segment);
+        if (!data.error) {
+          if ($mun) $mun.value = data.municipio || '';
+          if ($edo) $edo.value = data.estado || '';
+          if ($colonia) {
+            $colonia.innerHTML = '<option value="">Seleccione una colonia</option>';
+            (data.colonia || []).forEach((c, i) => {
+              const opt = document.createElement('option');
+              opt.value = c; opt.textContent = c; if (i===0) opt.selected = true;
+              $colonia.appendChild(opt);
+            });
+          }
+        } else {
+          alert('El código postal no está registrado en SEPOMEX. Ingresa uno válido.');
+          clear();
+        }
+      } catch (e) {
+        console.error(e);
+        alert('No pudimos validar el código postal. Intenta de nuevo.');
+        clear();
+      } finally {
+        // ——— Siempre ocultar loader y reactivar campos
+        hideLoader();
+        setDisabled(false);
+      }
+    });
+
+    // disparar con Enter
+    cpInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); cpInput.blur(); }
+    });
+  }
+
+  // —— genera o lee un idempotency_key consistente durante este intento
+  function ensureIdemKey() {
+    let k = sessionStorage.getItem('idem_key');
+    if (!k) {
+      const pid = $('#product_id')?.value || 'no-prod';
+      k = `offer-${pid}-${crypto.randomUUID()}`;
+      sessionStorage.setItem('idem_key', k);
+    }
+    return k;
+  }
+
+  // —— crea la orden en Netlify/DB
+  async function createOrder(checkoutPayload) {
+    const idem = ensureIdemKey();
+
+    const base  = Number(checkoutPayload.product_price || 0);
+    const ship  = (checkoutPayload.shippingMethod === 'Express') ? 199 : 99; // ajusta si Express=199, Estandar=99/0
+    const total = base + ship;
+
+    const body = {
+      idempotency_key: idem,
+      product_id:   checkoutPayload.product_id,
+      product_name: checkoutPayload.product_name,
+      product_desc: checkoutPayload.product_desc,
+      product_price: String(base),
+      shipping_method: checkoutPayload.shippingMethod,
+      shipping_amount: String(ship),
+      total_amount:    String(total),
+      customer_name: `${checkoutPayload.nombre} ${checkoutPayload.apellidos}`.trim(),
+      email:   checkoutPayload.email,
+      phone:   checkoutPayload.contacto,
+      address: checkoutPayload.dir || checkoutPayload.direccion,
+      postcode: checkoutPayload.postcode,
+      colonia:  checkoutPayload.colonia,
+      municipio: checkoutPayload.municipio,
+      estado:    checkoutPayload.estado,
+      segment: checkoutPayload.segment || 'figou',
+    };
+
+    const r = await fetch(`${API_BASE}/api/order-create`, {
+      method: 'POST',
+      headers: {'content-type':'application/json'},
+      body: JSON.stringify(body)
+    });
+
+    if (!r.ok) {
+      const txt = await r.text().catch(()=> '');
+      throw new Error(`orders HTTP ${r.status}: ${txt}`);
+    }
+
+    const j = await r.json();
+    const order = j.order || j;
+    if (!order?.id) throw new Error('Respuesta sin order.id');
+
+    sessionStorage.setItem('order_id', order.id);
+    return order;
+  }
+
+  // ===== 4) Botones (actualizado) =====
+  function setupFlowButtons() {
+    $$('.prev, .prev_imei').forEach(btn => btn.addEventListener('click', () => window.location.href = '/offerings'));
+
+    $('#payment_intent')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+
+      const requiredIds = [
+        '#nombre','#apellidos','#email','#contacto',
+        '#direccion','#exterior','#postcode','#colonia','#municipio','#estado',
+        '#privacidad','#condiciones'
+      ];
+      for (const sel of requiredIds) {
+        const el = $(sel);
+        const ok = el?.type === 'checkbox' ? el.checked : (el && el.value && el.value.trim() !== '');
+        if (!ok) { alert('Por favor completa los campos requeridos.'); return; }
+      }
+
+      const shippingMethod = $('#shippingMethod')?.value || 'Estandar';
+
+      const dataToSend = {
+        dir: [
+          $('#direccion')?.value, $('#exterior')?.value, $('#interior')?.value,
+          $('#referencias')?.value, $('#postcode')?.value, $('#colonia')?.value,
+          $('#municipio')?.value, $('#estado')?.value, $('#contacto')?.value
+        ].filter(Boolean).join(' '),
+
+        product_id:   $('#product_id')?.value || '',
+        product_name: $('#product_name')?.value || '',
+        product_price: $('#product_price')?.value || '',
+        product_desc: $('#product_desc')?.value || '',
+
+        nombre:     $('#nombre')?.value || '',
+        apellidos:  $('#apellidos')?.value || '',
+        email:      $('#email')?.value || '',
+        contacto:   $('#contacto')?.value || '',
+        nacimiento: $('#nacimiento')?.value || '',
+        direccion:  $('#direccion')?.value || '',
+        exterior:   $('#exterior')?.value || '',
+        interior:   $('#interior')?.value || '',
+        referencias:$('#referencias')?.value || '',
+        postcode:   $('#postcode')?.value || '',
+        colonia:    $('#colonia')?.value || '',
+        municipio:  $('#municipio')?.value || '',
+        estado:     $('#estado')?.value || '',
+
+        segment: $('#segment')?.value || 'figou',
+        shippingMethod
+      };
+
+      try {
+        // 1) guarda todo para /payments
+        sessionStorage.setItem('checkoutData', JSON.stringify(dataToSend));
+
+        // 2) (opcional) mostrar loader mientras se crea la orden
+        showLoader();
+
+        // 3) crea/asegura la orden en DB (usa idempotency_key)
+        const order = await createOrder(dataToSend);
+        console.log('ORDER OK →', order);
+
+        // 4) ve a /payments
+        window.location.href = '/payments';
+      } catch (err) {
+        console.error(err);
+        alert('No pudimos crear la orden. Intenta de nuevo.');
+      } finally {
+        hideLoader();
+      }
+    });
+  }
+
+  // === init ===
+  document.addEventListener('DOMContentLoaded', () => {
+    loadSelectedPlan();
+    setupShipping();
+    setupPostalCode();
+    setupFlowButtons();
+  });
+})();
+</script>

@@ -1,0 +1,598 @@
+<style>
+  :root{
+    --igou-bg:#f9fafb;
+    --igou-border:#e5e7eb;
+    --igou-text:#111827;
+    --igou-muted:#6b7280;
+    --igou-accent:#7c3aed;  /* morado */
+    --igou-success:#16a34a;
+    --igou-danger:#ef4444;
+  }
+
+h2.igou-center{margin-top: 0;
+    font-family: foco, sans-serif;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 100%;
+    margin-bottom: 23px;}
+    
+h2.igou-center-heading{margin-top: 0;
+    font-family: foco, sans-serif;
+    font-weight: 900;
+    line-height: 100%;
+    margin-bottom: 23px;}
+    
+    
+    .logos-pay{
+    	width:100%;
+      object-fit:contain;
+    }
+    
+  /* ====== layout ====== */
+  .igou-container{max-width:1400px;margin:0 auto;padding:0 80px;}
+  .igou-row{display:flex;flex-wrap:wrap;gap:24px}
+  .igou-col-66{flex:1 1 640px;min-width:320px}
+  .igou-col-33{flex:1 1 340px;min-width:280px}
+  .step{display:none}
+  .step.active{display:block}
+
+  /* ====== selector de método ====== */
+  .payment-selector{width:100%;padding:18px;border:1px solid var(--igou-border);border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:box-shadow .2s,transform .05s}
+  .payment-selector:hover{box-shadow:0 6px 16px rgba(17,24,39,.06)}
+  .payment-selector:active{transform:translateY(1px)}
+  .payment-selector:focus{outline:3px solid rgba(124,58,237,.25)}
+  .payment-selector.active{outline:3px solid var(--igou-accent)}
+  .payment-selector p{margin:0 0 8px;color:var(--igou-text);font-weight:600}
+  .payment-selector .light{display:block;margin-top:2px;color:var(--igou-muted);font-weight:400}
+  .payment-selector img{max-width:200px;display:block}
+
+  /* ====== resumen lateral ====== */
+  .summary{background:var(--igou-bg);border:1px solid var(--igou-border);border-radius:12px;padding:20px}
+  .summary h3{margin:0 0 12px;font-size:18px}
+  .summary .plan-name{font-weight:700;margin-bottom:6px}
+  .summary .incluye{font-size:14px;color:var(--igou-text)}
+  .totals table{width:100%;border-collapse:collapse;margin-top:8px}
+  .totals td{border-top:1px solid var(--igou-border);padding:8px 0;font-size:14px}
+  .totals td:last-child{text-align:right;font-weight:600}
+  .shipping-address h3{margin:10px 0 6px}
+  .shipping-address p{margin:0;color:var(--igou-muted);font-size:14px}
+
+  /* ====== botones & helpers ====== */
+  .button-underline{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  .button-underline button{padding:10px 16px;border-radius:10px;border:1px solid var(--igou-border);background:#fff;cursor:pointer}
+  .button-underline .prev{color:var(--igou-text)}
+  .button-underline .primary{background:var(--igou-accent);border-color:var(--igou-accent);color:#fff}
+  .error.help-block{display:block;margin-top:10px;color:var(--igou-danger);font-size:14px}
+
+  /* ====== vistas de pago ====== */
+  .clip-credit-card,.store-cash,.openpay-cash{display:none}
+  .store-imprime{border:1px dashed var(--igou-border);border-radius:12px;padding:16px;margin-top:12px;background:#fff}
+  .store-imprime .nombre-plan{font-weight:700;font-size:18px}
+  .store-imprime .monto{font-size:18px}
+  .store-imprime .barcode-img{display:block;max-width:280px;margin:12px auto}
+  .store-imprime .barcode-ref{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+  .store-pay{max-width:220px}
+
+  /* etiqueta pequeña */
+  .light{color:var(--igou-muted);font-size:13px}
+  .m0{margin:0}
+
+  /* ====== modal Clip (si decides mostrar iframe en modal) ====== */
+  .clip-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9999}
+  .clip-backdrop.show{display:flex}
+  .clip-modal{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:95vw;max-width:680px;height:85vh;max-height:820px;display:flex;flex-direction:column;overflow:hidden}
+  .clip-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee}
+  .clip-title{font-weight:600}
+  .clip-close{background:transparent;border:0;font-size:22px;line-height:1;cursor:pointer}
+  .clip-body{position:relative;flex:1}
+  .clip-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .clip-trigger{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--igou-border);border-radius:10px;background:#fff;cursor:pointer}
+  @media (max-width:480px){.clip-modal{width:100vw;height:100vh;border-radius:0}}
+
+  /* ====== overlay + spinner ====== */
+  #overlay{position:fixed;inset:0;background:rgba(255,255,255,.65);backdrop-filter:saturate(180%) blur(2px);display:none;align-items:center;justify-content:center;z-index:9998}
+  #overlay.show{display:flex}
+  .cv-spinner{display:flex;align-items:center;gap:12px}
+  .cv-spinner .spinner{width:28px;height:28px;border:3px solid var(--igou-border);border-top-color:var(--igou-accent);border-radius:50%;animation:igouSpin .8s linear infinite}
+  .cv-spinner .text{color:var(--igou-muted)}
+  @keyframes igouSpin{to{transform:rotate(360deg)}}
+
+  /* ====== impresión: deja solo la ficha ====== */
+  @media print{
+    .payment-selector-container,
+    .summary .incluye,
+    .summary .totals,
+    .summary .shipping-address,
+    .button-underline,
+    .back-to-methods{display:none !important}
+    .store-imprime{border:0}
+    .igou-container{padding:0}
+  }
+</style>
+
+<style>
+/* === Overlay general === */
+#clipCheckout {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: none; /* se muestra con JS */
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+#clipCheckout.show {
+  display: flex;
+  opacity: 1;
+}
+
+/* === Caja interna del modal === */
+#clipCheckoutIframe {
+  position: relative;
+  width: 95%;
+  max-width: 680px;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  animation: scaleIn 0.25s ease;
+}
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* === Botón de cierre === */
+#clipChecoutClose {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 26px;
+  line-height: 1;
+  color: #444;
+  cursor: pointer;
+  z-index: 20;
+  transition: color 0.2s ease;
+}
+#clipChecoutClose:hover { color: #000; }
+
+/* === Iframe de Clip === */
+#clipCheckoutIframe iframe {
+  width: 100%;
+  height: 80vh;
+  border: 0;
+  display: block;
+}
+
+/* === Responsive === */
+@media (max-width: 600px) {
+  #clipCheckoutIframe {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  #clipCheckoutIframe iframe {
+    height: 100vh;
+  }
+}
+</style>
+
+<section class="igou-section contrata">
+  <div class="igou-container">
+
+    <div class="steps-container">
+      <!-- ===== Selección de método de pago ===== -->
+      <div id="paymentMethods-step" class="step active">
+        <div class="igou-row">
+          <div class="igou-col-66">
+
+            <div class="igou-row payment-selector-container">
+              <input type="hidden" id="paymentMethod" value="">
+
+              <div class="igou-col-50">
+                <button type="button" class="payment-selector" data-method="clip-credit-card">
+                  <h2 class="igou-center" style="margin-bottom:0;">Pago con tarjeta de crédito o débito</h2>
+                  <p><span class="light">Fácil y seguro con la integración de pago Clip</span></p>
+                  <img style="max-width:90%" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/6909054383e1346f8e693b3d_CLIP.svg" alt="Paga con Clip">
+                </button>
+              </div>
+
+              <div class="igou-col-50">
+                <button type="button" class="payment-selector" data-method="store-cash">
+                <h2 class="igou-center" style="margin-bottom:0;">Pago en efectivo o tarjeta en OXXO</h2>
+                  <p><span class="light">Se aplica una pequeña comisión en tienda</span></p>
+                  <img src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543dfbc6fffbd9794dd_oxxo.svg" alt="OXXO Pay">
+                </button>
+              </div>
+
+              <div class="igou-col-50">
+                <button type="button" class="payment-selector" data-method="openpay-cash">
+                <h2 class="igou-center" style="margin-bottom:0;">Pago en otras tiendas</h2>
+                  <p><span class="light">Se aplica una pequeña comisión en tienda</span></p>
+                  <img style="max-width:95%" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543323a1c5481fa348c_tiendas.svg" alt="Openpay Stores">
+                </button>
+              </div>
+            </div>
+
+            <em id="payment-error" class="error help-block" style="display:none">Selecciona un método de pago para continuar.</em>
+          </div>
+
+          <!-- Resumen lateral -->
+          <div class="igou-col-33">
+            <div class="summary register">
+              <h2 class="igou-center">¿Qué te llevas?</h2>
+              <div class="plan-name"></div>
+              <div class="incluye"></div>
+              <div class="totals">
+                <table>
+                  <tbody>
+                    <tr><td>Plan:</td><td class="total-plan"></td></tr>
+                    <tr><td>Envío (<span class="method-shipping"></span>):</td><td class="total-shipping"></td></tr>
+                    <tr><td>Total:</td><td class="total-total"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <hr>
+              <div class="shipping-address">
+                <h2 class="igou-center">Dirección de envío:</h2>
+                <p class="shipping-information"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Pantalla de pago ===== -->
+      <div id="payment-step" class="step">
+
+        <!-- Clip -->
+        <div class="clip-credit-card" style="display:none">
+          <h2 class="igou-center-heading">Paga con Clip</h2>
+          <p>Se abrirá el checkout seguro de Clip.</p>
+          <div id="clipScriptMount"></div>
+          <!--
+          <div class="button-underline">
+            <button type="button" class="prev back-to-methods">Regresar</button>
+          </div>
+           -->
+        </div>
+
+        <!-- Store Cash -->
+        <div class="store-cash" style="display:none">
+          <h2 class="igou-center-heading">Realiza tu pago en tienda (OXXO / FEMSA)</h2>
+          <div class="store-imprime">
+            <div class="igou-row">
+              <div class="igou-col-50">
+                <img class="logos-pay" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543dfbc6fffbd9794dd_oxxo.svg" alt="StoresPay">
+              </div>
+              <div class="igou-col-50">
+                <span class="nombre-plan"></span><br>
+                <span class="monto"></span><br>
+                <small>*La tienda podría cobrar comisión.</small>
+              </div>
+            </div>
+            <p>Referencia: <b class="barcode-ref"></b></p>
+            <img class="barcode-img" src="" alt="Código de barras">
+            <p>ID transacción: <span class="referencia-igou"></span></p>
+          </div>
+          <div class="button-underline">
+            <button id="store_print" type="button">Imprimir</button>
+          </div>
+        </div>
+
+        <!-- Openpay Cash -->
+        <div class="openpay-cash" style="display:none">
+          <h2 class="igou-center-heading">Realiza tu pago en tiendas afiliadas Openpay</h2>
+          <div class="store-imprime">
+            <div class="igou-row">
+              <div class="igou-col-50">
+                <img class="logos-pay" src="https://cdn.prod.website-files.com/68c0aa2d435caf46b61190dd/69090543323a1c5481fa348c_tiendas.svg" alt="Openpay">
+              </div>
+              <div class="igou-col-50">
+                <span class="nombre-plan"></span><br>
+                <span class="monto"></span><br>
+                <small>*La tienda podría cobrar comisión.</small>
+              </div>
+            </div>
+            <p>Referencia: <b class="barcode-ref"></b></p>
+            <img class="barcode-img" src="" alt="Código de barras">
+            <p>ID transacción: <span class="referencia-igou"></span></p>
+          </div>
+          <div class="button-underline">
+            <button id="store_print_openpay" type="button">Imprimir</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <input type="hidden" id="segment" value="figou">
+</section>
+
+
+<!-- Modal para Checkout de Clip -->
+<div id="clipCheckout" role="dialog" aria-labelledby="clipCheckoutTitle" aria-modal="true" tabindex="-1" style="display:none;">
+  <div id="clipCheckoutIframe" style="position:relative;width:100%;max-width:680px;margin:40px auto;background:#fff;border-radius:12px;overflow:hidden;">
+    <span id="clipChecoutClose" tabindex="0" aria-label="Cerrar"
+      style="position:absolute;top:8px;right:12px;font-size:20px;cursor:pointer;z-index:10;">×</span>
+    <iframe title="Clip Checkout" allow="payment" style="width:100%;height:80vh;border:0;"></iframe>
+  </div>
+</div>
+
+
+<script>
+    (function () {
+
+        const API_BASE = 'https://figou.netlify.app'; // cambia por tu dominio si es necesario
+        const $ = (s, c = document) => c.querySelector(s);
+        const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+        const money = n => `$${Number(n || 0).toFixed(2)} MXN`;
+        const setText = (sel, t) => { const el = $(sel); if (el) el.textContent = t; };
+        const setHTML = (sel, h) => { const el = $(sel); if (el) el.innerHTML = h; };
+
+        // ===== Loader global =====
+        const loader = $('.loader-wrapper');
+        const showLoader = () => { if (loader) loader.style.display = 'flex'; document.body.setAttribute('aria-busy', 'true'); };
+        const hideLoader = () => { if (loader) loader.style.display = 'none'; document.body.removeAttribute('aria-busy'); };
+        const withLoader = async (fn) => { showLoader(); try { return await fn(); } finally { hideLoader(); } };
+
+        // ====== Cargar info desde checkout (incluye order_id) ======
+        function loadCheckoutData() {
+            const checkout = JSON.parse(sessionStorage.getItem('checkoutData') || '{}');
+            checkout['order_id'] = checkout.order_id || checkout.orderid || sessionStorage.getItem('order_id') || '';
+            sessionStorage.setItem('checkoutData', JSON.stringify(checkout));
+            const plan = JSON.parse(sessionStorage.getItem('selectedPlan') || '{}');
+
+            // Validación
+            if (!checkout.order_id || !checkout.product_id) {
+                try { window.location.href = '/planes'; } catch (_) { }
+                return { checkout: {}, plan: {} };
+            }
+
+            const base = Number(checkout.product_price || 0);
+            const ship = (checkout.shippingMethod === 'Express') ? 199 : 99; // estándar 99
+            const total = base + ship;
+
+            // Resumen UI
+            setText('.summary .plan-name', plan.title || checkout.product_name || '');
+            setHTML('.summary .incluye', plan.description || checkout.product_desc || '');
+            setText('.summary .total-plan', money(base));
+            setText('.summary .method-shipping', checkout.shippingMethod || 'Estandar');
+            setText('.summary .total-shipping', money(ship));
+            setText('.summary .total-total', money(total));
+            setText('.summary .shipping-information', [
+                checkout.direccion, checkout.colonia, checkout.municipio, checkout.estado, checkout.postcode
+            ].filter(Boolean).join(', '));
+
+            // Guarda totales calculados para esta vista
+            checkout.__computed_total = total;
+            checkout.__computed_shipping = ship;
+            sessionStorage.setItem('checkoutData', JSON.stringify(checkout));
+
+            return { checkout, plan };
+        }
+
+        // ====== Paso de selección de método ======
+        function setupPaymentSelection(ctx) {
+            const { checkout, plan } = ctx;
+            if (!checkout.order_id) { return; }
+
+            $$('.payment-selector').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (btn.disabled) return;
+                    const method = btn.dataset.method;
+                    $('#paymentMethod').value = method;
+
+                    // anti doble-click + feedback local del botón
+                    btn.disabled = true;
+                    btn.dataset.prevText = btn.textContent;
+                    btn.textContent = 'Preparando...';
+
+                    try {
+                        if (method === 'clip-credit-card') {
+                            await withLoader(() => startClip(checkout, plan));
+                        } else if (method === 'store-cash') {
+                            await withLoader(() => startCash(checkout, plan, 'store-cash')); // FEMSA/Conekta
+                        } else if (method === 'openpay-cash') {
+                            await withLoader(() => startCash(checkout, plan, 'openpay-cash'));
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert('No se pudo iniciar el pago. Intenta de nuevo.');
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = btn.dataset.prevText || btn.textContent;
+                    }
+                });
+            });
+
+            // Botones volver
+            $$('.back-to-methods').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    $('#paymentMethods-step').classList.add('active');
+                    $('#payment-step').classList.remove('active');
+                    $$('.clip-credit-card,.store-cash,.openpay-cash').forEach(e => e.style.display = 'none');
+                });
+            });
+        }
+
+        const goPaymentStep = () => {
+            $('#paymentMethods-step')?.classList.remove('active');
+            $('#payment-step')?.classList.add('active');
+        };
+
+        // ====== Modal Clip embebido (iframe) ======
+        function openClipModal(url) {
+            const modal = document.getElementById('clipCheckout');
+            const shell = document.getElementById('clipCheckoutIframe');
+            if (!modal || !shell) { console.error('clipCheckout/clipCheckoutIframe no existen'); return; }
+
+            let iframe = shell.querySelector('iframe');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.title = 'Clip Checkout';
+                shell.appendChild(iframe);
+            }
+            iframe.setAttribute('allow', 'payment');
+            iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+
+            // Mostrar loader hasta que el iframe realmente cargue (extra UX)
+            showLoader();
+            iframe.onload = () => { hideLoader(); };
+
+            iframe.src = url;
+            modal.style.display = 'block';
+            modal.classList.add('show');
+            modal.focus();
+        }
+
+        function closeClipModal() {
+            const modal = document.getElementById('clipCheckout');
+            const iframe = document.querySelector('#clipCheckoutIframe iframe');
+            if (iframe) iframe.src = 'about:blank';
+            if (modal) { modal.classList.remove('show'); modal.style.display = 'none'; }
+        }
+        document.getElementById('clipChecoutClose')?.addEventListener('click', closeClipModal);
+        document.getElementById('clipCheckout')?.addEventListener('click', (e) => { if (e.target?.id === 'clipCheckout') closeClipModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeClipModal(); });
+
+        // ====== startClip ======
+        async function startClip(checkout, plan) {
+            // UI
+            $('#paymentMethods-step')?.classList.remove('active');
+            $('#payment-step')?.classList.add('active');
+            $('.clip-credit-card')?.setAttribute('style', 'display:block');
+            $('.store-cash')?.setAttribute('style', 'display:none');
+            $('.openpay-cash')?.setAttribute('style', 'display:none');
+
+            const orderId = checkout.order_id;
+
+            // 1) crear SIEMPRE la solicitud en backend (sin leer cache)
+            const payload = buildPayload(checkout, plan);
+            payload.order_id = orderId; // idempotencia lado servidor si la implementas
+
+            const r = await fetch(`${API_BASE}/api/clip-create`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!r.ok) throw new Error('Clip create HTTP ' + r.status);
+            const j = await r.json(); // { payment_request_url, ... }
+
+            if (j?.payment_request_url) {
+                // 2) abre el modal (mantuvimos loader hasta onload del iframe)
+                openClipModal(j.payment_request_url);
+
+                sessionStorage.removeItem('checkoutData');
+                sessionStorage.removeItem('selectedPlan');
+                sessionStorage.removeItem('idem_key');
+                sessionStorage.removeItem('order_id');
+            } else {
+                throw new Error('Falta payment_request_url en respuesta de Clip');
+            }
+        }
+
+        // ====== startCash (FEMSA / Openpay) ======
+        async function startCash(checkout, plan, type) {
+            goPaymentStep();
+            const payload = { ...buildPayload(checkout, plan), paymentMethod: type };
+
+            // MUY IMPORTANTE: ligar al order (inserted_id/order_id)
+            payload.order_id = checkout.order_id;
+
+            const r = await fetch(`${API_BASE}/api/payment`, {
+                method: 'POST', headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!r.ok) {
+                const t = await r.text().catch(() => '');
+                throw new Error(`payment HTTP ${r.status}: ${t}`);
+            }
+            const j = await r.json();
+            if (type === 'store-cash') fillStore(j);
+            else fillOpenpay(j);
+
+
+            sessionStorage.removeItem('checkoutData');
+            sessionStorage.removeItem('selectedPlan');
+            sessionStorage.removeItem('idem_key');
+            sessionStorage.removeItem('order_id');
+        }
+
+        // ====== payload base que viaja al backend ======
+        function buildPayload(checkout, plan) {
+            const totalNumber = Number(
+                checkout.__computed_total ??
+                checkout.total_num ??
+                checkout.product_price ?? 0
+            );
+            const ship = Number(
+                checkout.__computed_shipping ??
+                ((checkout.shippingMethod === 'Express') ? 199 : 99)
+            );
+
+            return {
+                // Producto
+                product_id: checkout.product_id,
+                product_name: checkout.product_name || plan.title,
+                product_desc: checkout.product_desc || plan.description,
+
+                // Monto a cobrar (plan + envío)
+                product_price: String(totalNumber),
+
+                // Desglose opcional
+                shipping_amount: String(ship),
+
+                // Cliente y envío
+                nombre: checkout.nombre, apellidos: checkout.apellidos,
+                email: checkout.email, contacto: checkout.contacto,
+                direccion: checkout.direccion, exterior: checkout.exterior,
+                interior: checkout.interior, referencias: checkout.referencias,
+                postcode: checkout.postcode, colonia: checkout.colonia,
+                municipio: checkout.municipio, estado: checkout.estado,
+
+                // Meta
+                segment: checkout.segment || 'figou',
+                shippingMethod: checkout.shippingMethod || 'Estandar',
+
+                // Concepto legible
+                description_override: `${(checkout.product_name || plan.title)} + Envío (${checkout.shippingMethod || 'Estandar'})`
+            };
+        }
+
+        // ====== Render de fichas ======
+        const fillStore = res => {
+            $('.store-cash').style.display = 'block';
+            setText('.store-cash .nombre-plan', res.name);
+            setText('.store-cash .monto', money(res.total));
+            setText('.store-cash .barcode-ref', res.refcode);
+            const img = $('.store-cash .barcode-img');
+            if (img) img.src = res.barcode || '';
+            setText('.store-cash .referencia-igou', res.referenceNumber);
+        };
+
+        const fillOpenpay = res => {
+            $('.openpay-cash').style.display = 'block';
+            setText('.openpay-cash .nombre-plan', res.name);
+            setText('.openpay-cash .monto', money(res.amount));
+            setText('.openpay-cash .barcode-ref', res.payment_method?.reference || '');
+            const img = $('.openpay-cash .barcode-img');
+            if (img) img.src = res.payment_method?.barcode_url || '';
+            setText('.openpay-cash .referencia-igou', res.id);
+        };
+
+        // ====== Print helpers ======
+        $('#store_print')?.addEventListener('click', () => window.print());
+        $('#store_print_openpay')?.addEventListener('click', () => window.print());
+
+        // ====== Init ======
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = loadCheckoutData(); // llena resumen y valida order_id
+            setupPaymentSelection(ctx);
+        });
+    })();
+</script>
