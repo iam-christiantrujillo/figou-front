@@ -1,0 +1,262 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+  .compat .contenedor{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+  .compat .marmod,.compat .imei{flex:1 1 320px;min-width:320px}
+  .compat select,.compat input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px}
+  .compat .btn{padding:10px 16px;border-radius:10px;border:0;background:#111;color:#fff;cursor:pointer}
+  .compat .btn[disabled]{opacity:.5;cursor:not-allowed}
+  #overlay{position:fixed;inset:0;background:rgba(0,0,0,.2);display:none;z-index:9999}
+  .cv-spinner{height:100%;display:flex;justify-content:center;align-items:center}
+  .spinner{width:48px;height:48px;border:4px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<section class="compat">
+  <div class="contenedor">
+    <div class="marmod">
+      <h5 class="title">Busca la marca y el modelo de tu equipo.</h5>
+      <p class="message">Si lo encuentras, ¡felicidades! tu equipo es compatible.</p>
+
+      <select class="marca" id="marca">
+        <option value="">Selecciona una Marca</option>
+        <!-- OJO: también cargaremos estas marcas por JS; este bloque sirve de fallback -->
+        <option value="1">Alcatel</option><option value="2">B2M</option><option value="3">Bittium</option>
+        <option value="4">BLU</option><option value="5">Epik One</option><option value="6">GoMobile</option>
+        <option value="7">Hisense</option><option value="8">Honor</option><option value="9">Huawei</option>
+        <option value="10">Lanix</option><option value="11">M4Tel</option><option value="12">Motorola</option>
+        <option value="13">Motorola Solutions</option><option value="14">Nokia</option><option value="15">Samsung</option>
+        <option value="16">Senwa</option><option value="17">Sonim</option><option value="18">Teamvox</option>
+        <option value="19">UNO</option><option value="20">Vivo</option><option value="21">Xiaomi</option>
+        <option value="22">ZTE</option>
+      </select>
+
+      <select class="modelo" id="modelo">
+        <option value="">Selecciona un Modelo</option>
+      </select>
+
+      <p class="notfound">En caso de no encontrarlo, prueba los resultados por IMEI.</p>
+    </div>
+
+    <div class="or"><h3>O</h3></div>
+
+    <div class="imei">
+      <h5 class="title">Resultados por IMEI</h5>
+
+      <form id="form-group" novalidate>
+        <input type="text" name="imei" id="imei" placeholder="Ingresa los 15–16 dígitos IMEI" maxlength="16" inputmode="numeric" pattern="[0-9]*">
+      </form>
+
+      <ol>
+        <li>Marca al <a href="tel:*%2306%23" class="hiper">*#06#</a></li>
+        <li>Ve a configuración:</li>
+        <ol type="a">
+          <li>Android: Ajustes &gt; Acerca del dispositivo &gt; IMEI</li>
+          <li>iPhone: Configuración &gt; General &gt; Información &gt; IMEI</li>
+        </ol>
+      </ol>
+
+      <div class="btn-contenedor">
+        <button class="btn" id="validar" type="button">Validar Equipo</button>
+      </div>
+      <div id="message" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Segment opcional (si lo usas), si no, déjalo vacío -->
+  <input type="hidden" id="segment" value="figou">
+</section>
+
+<div id="overlay"><div class="cv-spinner"><span class="spinner"></span></div></div>
+
+<script>
+(function(){
+  const API_BASE = 'https://figou.netlify.app'; // cambia si usas dominio propio
+
+  const $  = (s,c=document)=>c.querySelector(s);
+  const $$ = (s,c=document)=>Array.from(c.querySelectorAll(s));
+  const loader = $('.loader-wrapper');
+  const show = () => loader && (loader.style.display='flex');
+  const hide = () => loader && (loader.style.display='none');
+
+  // ——— Fallback local por si falla la API de marcas ———
+  const LOCAL_BRANDS = [
+    {id:'1',name:'Alcatel'},{id:'2',name:'B2M'},{id:'3',name:'Bittium'},
+    {id:'4',name:'BLU'},{id:'5',name:'Epik One'},{id:'6',name:'GoMobile'},
+    {id:'7',name:'Hisense'},{id:'8',name:'Honor'},{id:'9',name:'Huawei'},
+    {id:'10',name:'Lanix'},{id:'11',name:'M4Tel'},{id:'12',name:'Motorola'},
+    {id:'13',name:'Motorola Solutions'},{id:'14',name:'Nokia'},{id:'15',name:'Samsung'},
+    {id:'16',name:'Senwa'},{id:'17',name:'Sonim'},{id:'18',name:'Teamvox'},
+    {id:'19',name:'UNO'},{id:'20',name:'Vivo'},{id:'21',name:'Xiaomi'},{id:'22',name:'ZTE'}
+  ];
+
+  const LOCAL_MODELS = {
+    '15': ['Galaxy A54','Galaxy S23','Galaxy S24'],
+    '21': ['Redmi Note 12','Redmi Note 13','POCO X6'],
+    '12': ['Moto G Power','Moto G84','Moto Edge 40'],
+    '9':  ['P30','P40','Mate 20'],
+  };
+
+  // ——— Cargar marcas desde Netlify, con fallback ———
+  async function loadBrands(){
+    const sel = $('#marca');
+    if (!sel) return;
+    try{
+      show();
+      const r = await fetch(`${API_BASE}/api/compatibility-brands`);
+      const j = await r.json();
+      const brands = Array.isArray(j?.brands) ? j.brands : LOCAL_BRANDS;
+      sel.innerHTML = `<option value="">Selecciona una Marca</option>`;
+      brands.forEach(b=>{
+        const opt = document.createElement('option');
+        opt.value = b.id; opt.textContent = b.name;
+        sel.appendChild(opt);
+      });
+    }catch(e){
+      sel.innerHTML = `<option value="">Selecciona una Marca</option>`;
+      LOCAL_BRANDS.forEach(b=>{
+        const opt = document.createElement('option');
+        opt.value = b.id; opt.textContent = b.name;
+        sel.appendChild(opt);
+      });
+    }finally{
+      hide();
+    }
+  }
+
+  // ——— Cargar modelos por marca ———
+  async function loadModels(brandId){
+    const sel = $('#modelo');
+    if (!sel) return;
+    sel.innerHTML = `<option value="">Selecciona un Modelo</option>`;
+    if (!brandId) return;
+
+    try{
+      show();
+      const r = await fetch(`${API_BASE}/api/compatibility-models?brand=${encodeURIComponent(brandId)}`);
+      const j = await r.json();
+      const models = Array.isArray(j?.models) && j.models.length ? j.models
+                    : (LOCAL_MODELS[brandId] || []);
+      models.forEach((name, idx)=>{
+        const opt = document.createElement('option');
+        opt.value = String(idx+1);
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+    }catch(e){
+      const models = LOCAL_MODELS[brandId] || [];
+      models.forEach((name, idx)=>{
+        const opt = document.createElement('option');
+        opt.value = String(idx+1);
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+    }finally{
+      hide();
+    }
+  }
+
+  // ——— Validar IMEI ———
+  function sanitizeIMEI(v){ return String(v||'').replace(/\D/g,''); }
+  function isIMEIValid(v){
+    const s = sanitizeIMEI(v);
+    return s.length >= 15 && s.length <= 16;
+  }
+
+  // ——— Llamar a /api/compatibility-imei ———
+  async function checkIMEI(){
+    const imeiInput = $('#imei');
+    const imei = sanitizeIMEI(imeiInput?.value);
+    const segment = $('#segment')?.value || '';
+
+    if (!isIMEIValid(imei)){
+      Swal.fire({ icon:'error', title:'IMEI inválido', text:'Ingresa 15–16 dígitos numéricos.' });
+      imeiInput?.focus();
+      return;
+    }
+
+    try{
+      show();
+      const res = await fetch(`${API_BASE}/api/compatibility-imei`, {
+        method:'POST',
+        headers:{ 'content-type':'application/json' },
+        body: JSON.stringify({ imei, segment })
+      });
+      const txt = await res.text();
+      let data = {};
+      try { data = JSON.parse(txt); } catch { data = {}; }
+
+      const df = data?.deviceFeatures || {};
+      const ten = data?.tenant || {};
+      const im = data?.imei || {};
+
+      if (df.brand || df.model || im.imei) {
+        const brand = df.brand || '—';
+        const model = df.model || '—';
+        const volte = (df.volteCapable || '').toString().toUpperCase() === 'SI';
+        const band28 = (df.band28 || '').toString().toUpperCase() === 'SI';
+        const compatibility = (ten.compatibility || 'UNKNOWN').toString().toUpperCase();
+        const homologated = (im.homologated || '').toString().toUpperCase();
+        const objectImei = im.imei || imei;
+
+        const ok = band28 && compatibility !== 'NONE' && homologated !== 'NO COMPATIBLE';
+
+        const msg = volte
+          ? `¡Felicidades!<br>Tu equipo es compatible y soporta VoLTE.`
+          : `¡Felicidades!<br>Tu equipo es compatible con la app de voz.`;
+
+        if (ok) {
+          Swal.fire({
+            icon:'success',
+            title:'¡Compatible!',
+            html: `${msg}
+              <h4 style="margin-top:20px; margin-bottom: 12px;">Teléfono Compatible</h4>
+              <p>Equipo: ${brand} ${model ? `• ${model}` : ''}</p>
+              <p>IMEI: ${objectImei}</p>`
+          });
+        } else {
+          Swal.fire({
+            icon:'error',
+            title:'No compatible',
+            html:`<h4 style="margin-top:20px; margin-bottom: 12px;">Teléfono No Compatible</h4>
+                  <p>Equipo: ${brand} ${model ? `• ${model}` : ''}</p>
+                  <p>IMEI: ${objectImei}</p>`
+          });
+        }
+      } else {
+        Swal.fire({ icon:'error', title:'Oops…', text:'IMEI inválido, intenta de nuevo.' });
+      }
+    } catch (e) {
+      console.error(e);
+      Swal.fire({ icon:'error', title:'Error', text:'No pudimos validar el IMEI. Intenta más tarde.' });
+    } finally {
+      hide();
+    }
+  }
+
+  // ——— Listeners ———
+  document.addEventListener('DOMContentLoaded', ()=>{
+    loadBrands();
+
+    $('#marca')?.addEventListener('change', (e)=>{
+      loadModels(e.target.value);
+    });
+
+    $('#modelo')?.addEventListener('change', ()=>{
+      const brandText = $('#marca')?.selectedOptions?.[0]?.textContent || '';
+      const modelText = $('#modelo')?.selectedOptions?.[0]?.textContent || '';
+      if (brandText && modelText) {
+        Swal.fire({ icon:'success', title:'¡Compatible!', text:'Tu teléfono es compatible, ¡felicidades!' });
+      }
+    });
+
+    $('#validar')?.addEventListener('click', checkIMEI);
+
+    $('#imei')?.addEventListener('input', (e)=>{
+      const sanitized = sanitizeIMEI(e.target.value).slice(0,16);
+      if (e.target.value !== sanitized) e.target.value = sanitized;
+    });
+  });
+})();
+</script>
