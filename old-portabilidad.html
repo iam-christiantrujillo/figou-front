@@ -1,0 +1,586 @@
+<div class="elementor-widget-container">
+
+    <!-- This file should primarily consist of HTML with a little bit of PHP. -->
+
+
+
+
+
+
+
+    <!-- <link rel="stylesheet" href="/wp-content/plugins/igou-integrations/public/css/igou-integrations-recharging.css"> -->
+    <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .alingn {
+            align-items: center;
+        }
+
+        .contenedor_boton {
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .contenedor_boton button {
+            margin: 10px;
+        }
+
+        .hiper {
+            text-decoration: none;
+            color: blue;
+            display: initial;
+        }
+
+        [type="button"],
+        button {
+            white-space: normal;
+            cursor: pointer;
+            padding: .5rem 1rem;
+        }
+    </style>
+
+
+
+
+
+    <ul class="acordeon">
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso importante</p>
+            <button class="boton-acordeon" id="optional">Comprueba si tu equipo es compatible.</button>
+            <div class="contenido-acordeon" style="display: block;">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+
+                        <h6>Puedes verificar la compatibilidad de tu equipo con el servicio Figou haciendo clic en
+                            el
+                            siguiente botón. Comprueba si tu dispositivo es apto para utilizar Figou.</h6>
+
+                        <div id="get-imei" class="imei" style="display: none;  ">
+                            <h5 class="title">Resultados por IMEI</h5>
+
+                            <form action="" id="form-group" novalidate="novalidate">
+                                <input style="border-radius: 8px;" type="text" name="imei" id="imei"
+                                    placeholder="Ingresa los 15-16 dígitos IMEI" maxlength="15">
+
+                            </form>
+                            <ol style="text-align: left;">
+                                <li>Marca al <a href="tel:*%2306%23" class="hiper">*#06#</a>
+                                </li>
+                                <li>Ve a configuración:</li>
+                                <ol type="a">
+                                    <li>Android: Ajustes &gt; Acerca del <br>dispositivo &gt; IMEI</li>
+                                    <li>iPhone: Configuración &gt; General &gt;<br>información &gt; IMEI</li>
+                                </ol>
+                            </ol>
+
+                            <div class="btn-contenedor">
+                                <button class="btn" id="validar">Validar Equipo</button>
+
+                            </div>
+                            <div id="message"></div>
+
+                        </div>
+
+                        <div class="contenedor_boton">
+                            <button id="btn-verify" type="button"
+                                style="background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Ver si mi equipo es compatible </button>
+                        </div>
+
+
+                        <h6> Si ya sabes que tu equipo es compatible, puedes avanzar a la siguiente etapa.</h6>
+
+
+                        <div class="contenedor_boton">
+                            <button
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3"
+                                type="button" id="btn-optional" class="next">He comprobado y mi equipo es
+                                compatible</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </li>
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 1 de 8</p>
+            <button class="boton-acordeon" id="first" disabled="">Inserta tu SIM Figou para activarlo.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <h6>
+                            Ingresa tu nuevo SIM Figou en tu dispositivo y espera a que se active,
+                            cuando te lleguen los siguientes 4 mensajes de texto,
+                            tu nuevo SIM ya se encuentra activo y listo.
+                        </h6>
+
+                        <div>
+                            <img style="width: 500px;"
+                                src="https://figou.mx/wp-content/plugins/igou-integrations/public/img/igou/message_figou.jpeg"
+                                alt="sim" class="igou-img">
+
+                        </div>
+                        <p style="color: #fb5454; font-size: 14px; ">*Asegurate de que este paso se haya
+                            completado exitosamente
+                            antes
+                            de continuar*
+                        </p>
+                        <div class="contenedor_boton">
+                            <button id="btn-verify-optional" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">Ver
+                                si mi equipo es compatible</button>
+
+                            <button
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3"
+                                type="button" id="btn-activate-sim" class="next">¡Mi
+                                SIM ya se encuentra
+                                activo!</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 2 de 8</p>
+            <button class="boton-acordeon" id="second" disabled="">Inserta la tarjeta SIM de tu telefonía
+                anterior.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <div style="display: flex; justify-content: center;align-items: center;">
+                            <ol style="margin: 0; padding: 0; list-style: none;">
+                                <li style="margin-bottom: 10px !important;">1. Retira el SIM Figou de tu
+                                    dispositivo.
+                                </li>
+                                <li>2. Ahora ingresa la SIM de tu telefonía anterior, en donde se encuentra el
+                                    número que deseas portar a Figou.</li>
+                            </ol>
+                        </div>
+
+                        <div class="contenedor_boton">
+                            <button id="returnFirst" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+
+                            <button type="button" id="btn-previous-sim" class="next"
+                                style="background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3;">Ya
+                                ingrese mi SIM
+                                anterior</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 3 de 8</p>
+            <button class="boton-acordeon" id="third" disabled="">Obtener el NIP de tu télefonia anterior.</button>
+
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <div style="display: flex; justify-content: center;align-items: center;">
+                            <ol style="margin: 0; padding: 0; list-style: none;">
+                                <li>1. Ya que tengas tu SIM anterior listo en tu dispositivo, envia un mensaje
+                                    de texto al <a href="sms:051" class="hiper">051</a> con la palabra NIP o llama al <a
+                                        href="tel:051" class="hiper">051</a>.</li>
+                                <li>2. Al enviar el mensaje de texto o llamar al <a href="tel:051"
+                                        class="hiper">051</a>, obtendrás un NIP de 4
+                                    dígitos.</li>
+                            </ol>
+                        </div>
+
+
+                        <div class="contenedor_boton">
+
+                            <button id="returnSecond" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+
+                            <button type="button" id="btn-get-nip" class="next"
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3">Ya
+                                obtuve mi
+                                NIP</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 4 de 8</p>
+            <button class="boton-acordeon" id="fourth" disabled="">Ingresar el NIP de tu télefonia anterior.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <form id="get-nip-form" novalidate="novalidate">
+                            <h6>
+                                Ingresa tu NIP de tu teléfonía anterior obtenido en el paso anterior
+
+                            </h6>
+                            <div class="igou-row alingn">
+                                <div class="igou-col-33">
+                                    <div class="field">
+                                        <label for="nip" class="colorwhite required">Ingrese NIP</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-50">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="nip" name="nip"
+                                            maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="igou-row alingn">
+                                <div class="igou-col-33">
+                                    <div class="field">
+                                        <label for="nipConfirm" class="colorwhite required">Confirme
+                                            NIP</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-50">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="nipConfirm"
+                                            name="nipConfirm" maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+
+
+                        <div class="contenedor_boton">
+
+                            <button id="returnThird" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+                            <button type="button" id="btn-give-nip" class="next"
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3">
+                                Siguiente
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 5 de 8</p>
+            <button class="boton-acordeon" id="fifth" disabled="">Ingresa tus datos personales.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <form id="personal-information-form" novalidate="novalidate">
+                            <h5>Ingresa tus datos personales</h5>
+
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="nombre" class="colorwhite required">Nombre(s)</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="nombre"
+                                            name="nombre">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="email" class="colorwhite required">Email</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="email"
+                                            name="email">
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="ported_did" class="colorwhite required">Número a
+                                            conservar</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="ported_did"
+                                            name="ported_did" maxlength="10">
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+
+
+                        <div class="contenedor_boton">
+                            <button id="returnFourth" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+                            <button type="button" id="btn-personal-information" class="next"
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3">Continuar</button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 6 de 8</p>
+            <button class="boton-acordeon" id="sixth" disabled="">Obten el ICCID de tu SIM.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <div>
+                            <h6>
+                                El ICCID está conformado por diecinueve números que
+                                encontrarás al reverso de tu tarjeta SIM Figou,
+                                bajo el código de barras
+
+                            </h6>
+                            <img decoding="async" style="width: 300px;"
+                                src="https://figou.mx/wp-content/plugins/igou-integrations/public/img/igou/iccid_figou.png"
+                                alt="sim">
+                        </div>
+                        <div class="contenedor_boton">
+                            <button id="returnFifth" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+                            <button type="button" id="btn-get-iccid" class="next"
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3">
+                                Ya encontré el ICCID</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 7 de 8</p>
+            <button class="boton-acordeon" id="seventh" disabled="">Ingresa el ICCID de tu SIM.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <form id="insert-iccid-form" novalidate="novalidate">
+
+                            <h5>Ingresa el ICCID de tu SIM obtenido en el paso anterior</h5>
+
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="iccid" class="colorwhite required">Ingresa ICCID</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="iccid"
+                                            name="iccid" maxlength="19">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="iccidConfirm" class="colorwhite required">Confirma
+                                            ICCID</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input style="width: 300px; border-radius: 8px;" type="text" id="iccidConfirm"
+                                            name="iccidConfirm" maxlength="19">
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                        <div class="contenedor_boton">
+                            <button id="returnSixth" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+                            <button type="button" id="btn-give-iccid" class="next"
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3">
+                                Siguiente</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li style="border: 1px solid #ccc; border-radius: 10px; padding: 10px; margin-bottom: 30px; ">
+            <p>Paso 8 de 8</p>
+            <button class="boton-acordeon" id="eighth" disabled="">Verifica tus datos.</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+                        <form id="data-verify-form">
+
+                            <h3>Datos personales</h3>
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="nombre" class="colorwhite required">Nombre(s)</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input readonly="" type="text" id="nombreVerify" name="nombre" disabled="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="email" class="colorwhite required">Email</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input readonly="" type="text" id="emailVerify" name="email" disabled="">
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="ported_did" class="colorwhite required">Número a
+                                            conservar</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input readonly="" type="text" id="ported_didVerify" name="ported_did"
+                                            disabled="">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h3>NIP</h3>
+
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="NIP" class="colorwhite required">Ingrese NIP</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input readonly="" type="text" id="nipVerify" name="NIP" disabled="">
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <h3>ICCID</h3>
+
+                            <div class="igou-row alingn">
+                                <div class="igou-col-16">
+                                    <div class="field">
+                                        <label for="iccid" class="colorwhite required">Ingrese ICCID</label>
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <input readonly="" type="text" id="iccidVerify" name="iccid" disabled="">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="igou-row alingn">
+
+                                <div class="igou-col-16">
+                                    <div class="field">
+
+                                        <input type="checkbox" name="aceptar" id="aceptar" style="width: 25px;">
+                                    </div>
+                                </div>
+                                <div class="igou-col-66">
+                                    <div class="field">
+                                        <label for="Aceptar" class="colorwhite required"> Autorizo realizar
+                                            la
+                                            portabilidad con el fin de utilizarlo con Figou.
+                                        </label>
+                                    </div>
+
+                                    <div class="field" id="error" hidden="">
+                                        <label for="Aceptar" class="colorwhite required" style="color: red;"> Autoriza
+                                            para
+                                            poder continuar
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </form>
+                        <div class="contenedor_boton">
+                            <button id="returnSeventh" type="button"
+                                style=" background-color: #ccc; color: white; border-radius: 10px; border: #50b7f3">
+                                Regresar</button>
+                            <button type="button" id="btn-verify-form" class="next"
+                                style=" background-color: #50b7f3; color: white; border-radius: 10px; border: #50b7f3">
+                                Portar mi numero</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <li id="felicitaciones" style=" border: 1px solid #ccc; border-radius: 10px; padding: 10px; display: none">
+            <button class="boton-acordeon" id="btn-felicitaciones">¡¡Felicitaciones!!</button>
+            <div class="contenido-acordeon">
+                <div class="igou-row" style="justify-content: center;">
+                    <div class="igou-col-66" style="text-align: center;">
+
+                        <p>Hemos recibido tu solicitud de portabilidad y la hemos procesado con éxito. Tu número se
+                            transferirá a tu nueva SIM Figou en un máximo de 72 horas. Mientras tanto, sigue
+                            usando tu
+                            SIM actual hasta que deje de funcionar. En ese momento, inserta tu nueva SIM Figou y
+                            disfruta de nuestra red.</p>
+
+                        <h2>¡Felicidades por completar el proceso de portabilidad!</h2>
+
+                        <p>Si tienes alguna pregunta o necesitas ayuda, estamos aquí para asistirte.</p>
+
+                        <a style="background: #25d366; font-weight: bold; color: white; border: 5px solid #fff"
+                            href="https://wa.me/5215624962936" class="button">Contáctanos
+                            por WhatsApp</a>
+
+                    </div>
+                </div>
+            </div>
+        </li>
+
+    </ul>
+
+    <div id="overlay">
+        <div class="cv-spinner">
+            <span class="spinner"></span>
+        </div>
+    </div>
+    <script
+        src="https://figou.mx/wp-content/plugins/igou-integrations/public/js/igou-integrations-portability.js?v=2.0.46">
+        </script>
+
+
+
+    <div class="elementor-shortcode"><input type="hidden" id="nonce" value="7c79c25e3e"></div>
+</div>
